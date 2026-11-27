@@ -1,0 +1,92 @@
+{
+  "protocol": "KUTS Revision 8.2 — Kinetic Unified Temporal Synchronization",
+  "ledger": "Kinepool Global Resource Ledger (GRL)",
+  "master_origin": {
+    "node_id": "THRINC000",
+    "node_index": "01-01-01-01-00-00",
+    "issuer": "Pinaleaf Advancements LLP",
+    "location": "Door No. 42/1534, NSC Bank 555 Building, Valiyalukkal, Kanimangalam P.O., Thrissur, Kerala 680027, India",
+    "contact_phone": "+91 62385 12583",
+    "contact_email": "pinaleaf@outlook.com"
+  },
+  "constants": {
+    "session_epoch_ns": 334.0,
+    "expanse_epoch_days": 39,
+    "annual_cycle_days": 386,
+    "full_vesting_epochs": 40,
+    "full_vesting_days": 1546,
+    "vesting_rate_per_epoch": 0.025,
+    "kine_floor_usd": 2.0,
+    "flux_per_kine": 100,
+    "dyne_per_kine": 0.01,
+    "governance_split": {
+      "pfs_rate": 0.015,
+      "rsp_rate": 0.015,
+      "net_subscriber_rate": 0.97
+    },
+    "rve_verification_fee_flux": 10,
+    "default_inr_floor_rate": 173.4
+  },
+  "subscription_tiers": {
+    "SUB-01": {
+      "name": "Basic (Individual)",
+      "fee_inr": 472,
+      "base_inr": 400,
+      "gst_inr": 72,
+      "bucket_a_flux": 209,
+      "max_assets": 20,
+      "portfolio_cap_kine": 200.0
+    },
+    "SUB-02": {
+      "name": "Micro Corporate",
+      "fee_inr": 2360,
+      "base_inr": 2000,
+      "gst_inr": 360,
+      "bucket_a_flux": 1045,
+      "max_assets": 100,
+      "portfolio_cap_kine": 1000.0
+    },
+    "SUB-03": {
+      "name": "Small Corporate",
+      "fee_inr": 5900,
+      "base_inr": 5000,
+      "gst_inr": 900,
+      "bucket_a_flux": 2612,
+      "max_assets": 250,
+      "portfolio_cap_kine": 2500.0
+    },
+    "SUB-04": {
+      "name": "Medium Corporate",
+      "fee_inr": 14160,
+      "base_inr": 12000,
+      "gst_inr": 2160,
+      "bucket_a_flux": 6268,
+      "max_assets": 600,
+      "portfolio_cap_kine": 6000.0
+    },
+    "SUB-05": {
+      "name": "Big Corporate",
+      "fee_inr": 29500,
+      "base_inr": 25000,
+      "gst_inr": 4500,
+      "bucket_a_flux": 13059,
+      "max_assets": 1300,
+      "portfolio_cap_kine": 13000.0
+    }
+  },
+  "commission_policy_rev2_1": {
+    "subscription_direct_commission_max": 0.3,
+    "other_works_sales_bonus_max": 0.1,
+    "min_subscribers_for_partner_agreement": 2,
+    "payout_currency": "INR",
+    "tds_section": "194H"
+  },
+  "genesis_block": {
+    "index": 0,
+    "kuts_timestamp": "00.01.14.92.00.00.00.00.00.00.00-THR.00",
+    "utc_timestamp": "2026-11-27T00:00:00Z",
+    "type": "GENESIS_ANCHOR",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "cf451e2ac3f31b0c0093cd6f63a687be07caca5bd2ad65bac76e2745ab5af144"
+  }
+}

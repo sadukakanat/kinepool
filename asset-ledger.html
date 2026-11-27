@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Ledger & Explorer • Kinepool (KUTS Rev 8.2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg-void: #060913; --border-glow: rgba(56, 189, 248, 0.18); }
+    body {
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 80%, rgba(16, 185, 129, 0.07), transparent 38%);
+      min-height: 100vh;
+    }
+    .font-mono-kuts { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
+    .glass-card-subtle {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-certificate-area, #printable-certificate-area * { visibility: visible; }
+      #printable-certificate-area {
+        position: fixed; inset: 0; background: #ffffff !important; color: #0f172a !important;
+        padding: 32px; border: none !important; box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Global Navigation Header (Identical across all 3 pages) -->
+  <header class="sticky top-0 z-40 border-b border-sky-400/15 bg-[#060913]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group" title="Return to Home Dashboard">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/25 to-emerald-500/20 border border-sky-400/30 flex items-center justify-center group-hover:border-sky-400 transition">
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition">KINEPOOL</span>
+            <span translate="no" class="font-mono-kuts text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">KUTS REV 8.2</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            <span data-i18n="header.subtitle">Global Resource Ledger</span> •
+            <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span>
+          </p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.dashboard">
+          Dashboard & Wallet
+        </a>
+        <a href="asset-ledger.html" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium" data-i18n="nav.assetLedger">
+          Asset Ledger
+        </a>
+        <a href="node-directory.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.nodeDirectory">
+          Node & Minter
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <select id="lang-selector" aria-label="Language" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-sky-400">
+          <option value="en">English (Official)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="zh">中文 (Chinese)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="fr">Français (French)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="pt">Português (Portuguese)</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="ur">اردو (Urdu)</option>
+          <option value="ru">Русский (Russian)</option>
+          <option value="de">Deutsch (German)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="pcm">Nigerian Pidgin</option>
+        </select>
+
+        <button id="btn-backup-vault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-100 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span data-i18n="header.backupVault">Backup Vault</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Flat-Root Brand Hero Banner -->
+    <div class="glass-card rounded-2xl overflow-hidden border-sky-400/20">
+      <img src="pinaleaf-banner.png" alt="Pinaleaf Advancements LLP • Kinepool Global Resource Ledger"
+           onerror="this.parentElement.style.display='none'"
+           class="w-full h-auto aspect-[21/9] object-contain bg-[#060913]" />
+    </div>
+
+    <!-- No Active Session Warning -->
+    <div id="no-vault-alert" class="hidden glass-card rounded-2xl p-6 border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-amber-300">No Active Subscriber Vault Loaded</h2>
+        <p class="text-xs text-slate-300 mt-1">Activate a Category 12 Voucher or launch Sandbox Mode on the Home Dashboard before minting assets.</p>
+      </div>
+      <a href="index.html" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs text-center">
+        Go to Home Dashboard →
+      </a>
+    </div>
+
+    <!-- Asset Registration & Live Valuation Engine -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-5">
+        <div class="border-b border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-white" data-i18n="asset.pageTitle">
+              Asset Registration & Hash-Chained Explorer
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="asset.pageSub">
+              Register productive, digital, IP, and community assets across KUTS Categories 01–16 with automated depreciation & verification weighting.
+            </p>
+          </div>
+          <span translate="no" class="font-mono-kuts text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+            RVE FEE: 10 FLUX (0.10 K)
+          </span>
+        </div>
+
+        <form id="form-register-asset" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="asset-category" class="block text-xs font-medium text-slate-300 mb-1">KUTS Functional Category (01–16)</label>
+              <select id="asset-category" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+            </div>
+            <div>
+              <label for="asset-title" class="block text-xs font-medium text-slate-300 mb-1">Asset Title / Description</label>
+              <input id="asset-title" type="text" required placeholder="e.g., Canon PIXMA G3730 Printer / Book Copyright"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="asset-gross-inr" class="block text-xs font-medium text-slate-300 mb-1">Original / Gross Value (INR)</label>
+              <input id="asset-gross-inr" type="number" min="200" step="1" value="15000" required
+                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label for="asset-year" class="block text-xs font-medium text-slate-300 mb-1">Acquisition Year</label>
+              <input id="asset-year" type="number" min="1900" max="2026" value="2026" required
+                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label for="asset-condition" class="block text-xs font-medium text-slate-300 mb-1">Operational Condition</label>
+              <select id="asset-condition" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400">
+                <option value="NEW">NEW (1.00×)</option>
+                <option value="GOOD" selected>GOOD (0.85×)</option>
+                <option value="FAIR">FAIR (0.65×)</option>
+                <option value="AGED">AGED (0.45×)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="asset-verification" class="block text-xs font-medium text-slate-300 mb-1">Verification Tier & Haircut</label>
+              <select id="asset-verification" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400">
+                <option value="SELF-DECLARED">SELF-DECLARED (0.50× Weight)</option>
+                <option value="DOCUMENT-HASHED" selected>DOCUMENT-HASHED (0.85× Weight — Local SHA-256)</option>
+                <option value="RNO-ATTESTED">RNO-ATTESTED (1.00× Weight — District Hub Verified)</option>
+              </select>
+            </div>
+            <div>
+              <label for="asset-serial-ref" class="block text-xs font-medium text-slate-300 mb-1">Invoice / Serial / ISBN / Survey No.</label>
+              <input id="asset-serial-ref" type="text" required placeholder="e.g., INV-2026-441 or ISBN-978..."
+                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-sky-300 placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <div>
+            <label for="asset-proof-file" class="block text-xs font-medium text-slate-300 mb-1">
+              Optional Supporting Document (Hashed Locally in Browser via SHA-256 — Never Uploaded to Any Server)
+            </label>
+            <input id="asset-proof-file" type="file"
+              class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-slate-800 file:text-sky-300" />
+            <p id="asset-doc-hash-preview" translate="no" class="font-mono-kuts text-[11px] text-slate-500 mt-1 truncate">
+              Document Digest: None selected
+            </p>
+          </div>
+
+          <div id="asset-form-feedback" class="hidden rounded-lg px-3.5 py-2.5 text-xs"></div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20">
+            Verify & Mint Asset-Backed Kine (Bucket B)
+          </button>
+        </form>
+      </div>
+
+      <!-- Live Valuation & Vesting Preview Panel -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 border-emerald-400/20">
+        <div class="space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400">Real-Time RVE Valuation Preview</span>
+            <h2 class="text-base font-bold text-white mt-0.5">Net Bucket B Kine Calculation</h2>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between text-slate-300">
+              <span>Depreciation Class & Factor:</span>
+              <span id="prev-dep" translate="no" class="font-mono-kuts text-sky-300">DC-A (1.00×)</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Condition × Verification Weight:</span>
+              <span id="prev-weights" translate="no" class="font-mono-kuts text-sky-300">0.85 × 0.85</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Adjusted Net INR Value:</span>
+              <span id="prev-net-inr" translate="no" class="font-mono-kuts">₹10,837.50</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>Least Action Governance (1.5% PFS + 1.5% RSP):</span>
+              <span id="prev-gov-kine" translate="no" class="font-mono-kuts">-1.87 K</span>
+            </div>
+            <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
+              <span class="font-semibold text-white">Net Bucket B Minted:</span>
+              <span id="prev-net-kine" translate="no" class="font-mono-kuts text-2xl font-bold text-emerald-400">60.62 K</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-amber-300">
+              <span>First 39-Day Unlock (2.5%):</span>
+              <span id="prev-first-tranche" translate="no" class="font-mono-kuts">+1.52 K</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-[11px] text-slate-400 space-y-1">
+          <p>• <strong class="text-slate-200">RVE Fee:</strong> 10 Flux (0.10 K) deducted from Bucket A.</p>
+          <p>• <strong class="text-slate-200">Smooth Unlock:</strong> 2.5% every 39 days (100% unlocked at Day 1,546).</p>
+          <p>• <strong class="text-slate-200">Early Removal:</strong> Retains already-vested tranches and retires unvested balance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registered Assets & Printable Certificate Table -->
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">Registered Assets & Verification Certificates</h2>
+        <span id="asset-summary-badge" translate="no" class="font-mono-kuts text-xs text-sky-300">0 Active Assets</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2.5 px-3">KUTS Asset ID</th>
+              <th class="py-2.5 px-3">Category & Title</th>
+              <th class="py-2.5 px-3">Tier</th>
+              <th class="py-2.5 px-3">Net Minted (Bucket B)</th>
+              <th class="py-2.5 px-3">Unlocked (2.5%/39d)</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assets-tbody" class="divide-y divide-slate-800/70 text-slate-200">
+            <tr>
+              <td colspan="7" class="py-6 text-center text-slate-500">No assets registered in this vault yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Complete Hash-Chained Ledger Explorer -->
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Immutable SHA-256 Hash-Chained Block Explorer</h2>
+          <p class="text-xs text-slate-400">Every subscription, top-up, asset registration, and Pinaleaf Kine order is cryptographically chained.</p>
+        </div>
+        <input id="block-search-input" type="search" placeholder="Filter blocks by hash, type, or detail..."
+          class="w-full sm:w-72 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2.5 px-3">Block</th>
+              <th class="py-2.5 px-3">KUTS Timestamp</th>
+              <th class="py-2.5 px-3">Event Type</th>
+              <th class="py-2.5 px-3">Summary</th>
+              <th class="py-2.5 px-3">Delta</th>
+              <th class="py-2.5 px-3">Block SHA-256 Hash</th>
+            </tr>
+          </thead>
+          <tbody id="explorer-blocks-tbody" class="divide-y divide-slate-800/70 font-mono-kuts text-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable Asset Certificate Modal -->
+  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="printable-certificate-area" class="glass-card rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-5 border-sky-400/40">
+      <div class="flex items-start justify-between border-b border-slate-700 pb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest uppercase text-sky-400">Kinepool Global Resource Ledger • KUTS Rev 8.2</span>
+          <h3 class="text-xl font-bold mt-1">Certificate of Asset Registration & Kine Allocation</h3>
+          <p class="text-xs opacity-75 mt-0.5">Issued by Pinaleaf Advancements LLP • Master Origin Node THRINC000 (Thrissur, India)</p>
+        </div>
+        <button id="btn-close-cert" type="button" class="no-print text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div id="certificate-body" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+
+      <div class="rounded-lg bg-slate-900/70 border border-slate-700 p-3 text-[11px] opacity-85">
+        This certificate attests that the above resource was recorded in the subscriber's closed-loop Kinepool vault under KUTS Revision 8.2. Asset-Backed Kine (Bucket B) unlocks at 2.5% per 39-day Expanse-Epoch (100% over 1,546 days) and is redeemable strictly for Pinaleaf Advancements LLP services.
+      </div>
+
+      <div class="no-print flex justify-end gap-3 pt-2">
+        <button id="btn-close-cert-footer" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold">
+          Print / Save PDF Certificate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 mt-12 py-6 px-4 text-center text-xs text-slate-400 space-y-1">
+    <p><strong class="text-slate-200">Pinaleaf Advancements LLP</strong> • Master Origin Node <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span> (Kanimangalam, Thrissur, Kerala 680027)</p>
+    <p translate="no" class="font-mono-kuts text-[11px] text-slate-500">+91 62385 12583 • pinaleaf@outlook.com • Zero-DB Static & IPFS Hash-Chained Ledger (KUTS Rev 8.2)</p>
+  </footer>
+
+  <script src="kinepool-i18n.js"></script>
+  <script src="kinepool-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      let currentDocHash = null;
+
+      function populateCategories() {
+        const sel = document.getElementById('asset-category');
+        const cats = window.KinepoolEngine.CATEGORIES;
+        sel.innerHTML = Object.keys(cats).sort().map(function (code) {
+          const c = cats[code];
+          return '<option value="' + code + '">' + code + ' — ' + c.name + ' (' + c.depClass + ': ' + (c.annualDep * 100).toFixed(0) + '%/yr)</option>';
+        }).join('');
+      }
+
+      function updateValuationPreview() {
+        try {
+          const state = window.KinepoolEngine.getActiveState();
+          const val = window.KinepoolEngine.calculateAssetValuation({
+            categoryCode: document.getElementById('asset-category').value,
+            grossInr: document.getElementById('asset-gross-inr').value,
+            purchaseYear: document.getElementById('asset-year').value,
+            condition: document.getElementById('asset-condition').value,
+            verificationTier: document.getElementById('asset-verification').value,
+            fxFloorRate: state ? state.fxFloorRate : 173.40
+          });
+          document.getElementById('prev-dep').textContent = val.depClass + ' (' + val.depFactor.toFixed(2) + '×)';
+          document.getElementById('prev-weights').textContent = val.condFactor.toFixed(2) + ' × ' + val.verifWeight.toFixed(2);
+          document.getElementById('prev-net-inr').textContent = '₹' + val.netInr.toFixed(2);
+          document.getElementById('prev-gov-kine').textContent = '-' + val.governanceSplitKine.toFixed(2) + ' K';
+          document.getElementById('prev-net-kine').textContent = val.netKineMinted.toFixed(2) + ' K';
+          document.getElementById('prev-first-tranche').textContent = '+' + (val.netKineMinted * 0.025).toFixed(2) + ' K';
+        } catch (e) {
+          document.getElementById('prev-net-kine').textContent = 'Min 1.00 K';
+        }
+      }
+
+      function openCertificate(asset, state) {
+        const body = document.getElementById('certificate-body');
+        body.innerHTML = [
+          ['Subscriber / Entity', state.holderName],
+          ['12-Digit Node Index', state.nodeIndex],
+          ['KUTS Asset Identifier', asset.kutsAssetId],
+          ['Functional Category', asset.categoryCode + ' • ' + asset.categoryName],
+          ['Asset Title', asset.title],
+          ['Reference / Serial', asset.serialOrDocRef],
+          ['Verification Tier', asset.verificationTier],
+          ['Adjusted Valuation (INR)', '₹' + asset.netInr.toFixed(2)],
+          ['Net Bucket B Minted', asset.netKineMinted.toFixed(2) + ' K'],
+          ['Document / Asset Digest', (asset.fingerprint || '').slice(0, 24) + '…']
+        ].map(function (pair) {
+          return '<div class="p-2.5 rounded border border-slate-700/60">' +
+            '<div class="text-[10px] uppercase opacity-70">' + pair[0] + '</div>' +
+            '<div class="font-mono-kuts font-semibold mt-0.5 break-all">' + pair[1] + '</div>' +
+            '</div>';
+        }).join('');
+        document.getElementById('modal-certificate').classList.remove('hidden');
+      }
+
+      function renderPage() {
+        const state = window.KinepoolEngine.getActiveState();
+        const alertBox = document.getElementById('no-vault-alert');
+        if (!state) {
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        alertBox.classList.add('hidden');
+
+        const activeAssets = (state.assets || []).filter(a => a.status === 'ACTIVE');
+        document.getElementById('asset-summary-badge').textContent =
+          activeAssets.length + ' / ' + state.maxAssets + ' Active Assets (' + state.portfolioUsedKine.toFixed(2) + ' / ' + state.portfolioCapKine.toFixed(2) + ' K)';
+
+        const tbody = document.getElementById('assets-tbody');
+        if (!state.assets || state.assets.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">No assets registered in this vault yet.</td></tr>';
+        } else {
+          tbody.innerHTML = state.assets.slice().reverse().map(function (asset) {
+            const isActive = asset.status === 'ACTIVE';
+            return '<tr class="hover:bg-slate-900/50">' +
+              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-sky-300 text-[11px]">' + asset.kutsAssetId.slice(0, 26) + '…</td>' +
+              '<td class="py-2.5 px-3"><div class="font-semibold text-white">' + asset.title + '</div><div class="text-[11px] text-slate-400">[' + asset.categoryCode + '] ' + asset.serialOrDocRef + '</div></td>' +
+              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-[11px]">' + asset.verificationTier + '</td>' +
+              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-emerald-400">' + asset.netKineMinted.toFixed(2) + ' K</td>' +
+              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-sky-300">' + (asset.unlockedKine || 0).toFixed(2) + ' K</td>' +
+              '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ' + (isActive ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700 text-slate-400') + '">' + asset.status + '</span></td>' +
+              '<td class="py-2.5 px-3 text-right space-x-2">' +
+                '<button type="button" data-cert-id="' + asset.kutsAssetId + '" class="btn-cert text-xs text-sky-400 hover:underline">Certificate</button>' +
+                (isActive ? '<button type="button" data-dereg-id="' + asset.kutsAssetId + '" class="btn-dereg text-xs text-rose-400 hover:underline">Remove</button>' : '') +
+              '</td>' +
+              '</tr>';
+          }).join('');
+
+          tbody.querySelectorAll('.btn-cert').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const a = state.assets.find(x => x.kutsAssetId === btn.dataset.certId);
+              if (a) openCertificate(a, state);
+            });
+          });
+          tbody.querySelectorAll('.btn-dereg').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+              if (!confirm('De-register this asset? Vested Kine remains yours; unvested Kine is retired.')) return;
+              await window.KinepoolEngine.deregisterAsset(btn.dataset.deregId);
+              renderPage();
+            });
+          });
+        }
+
+        renderBlockExplorer(state);
+      }
+
+      function renderBlockExplorer(state) {
+        const q = (document.getElementById('block-search-input').value || '').trim().toLowerCase();
+        const blocks = (state.blocks || []).slice().reverse().filter(function (b) {
+          if (!q) return true;
+          return (b.hash + ' ' + b.type + ' ' + b.summary + ' ' + b.kutsTs).toLowerCase().includes(q);
+        });
+        const expBody = document.getElementById('explorer-blocks-tbody');
+        expBody.innerHTML = blocks.map(function (b) {
+          return '<tr class="hover:bg-slate-900/50">' +
+            '<td class="py-2.5 px-3 text-sky-300">#' + b.index + '</td>' +
+            '<td class="py-2.5 px-3 text-[11px] text-slate-400">' + b.kutsTs + '</td>' +
+            '<td class="py-2.5 px-3">' + b.type + '</td>' +
+            '<td class="py-2.5 px-3 font-sans text-slate-300">' + b.summary + '</td>' +
+            '<td class="py-2.5 px-3 text-emerald-400">' + b.deltaDisplay + '</td>' +
+            '<td class="py-2.5 px-3 text-slate-500 text-[11px]">' + b.hash.slice(0, 20) + '…</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        const langSelect = document.getElementById('lang-selector');
+        const savedLang = localStorage.getItem('kinepool_lang') || 'en';
+        langSelect.value = savedLang;
+        if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(savedLang);
+        langSelect.addEventListener('change', function (e) {
+          localStorage.setItem('kinepool_lang', e.target.value);
+          if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(e.target.value);
+        });
+
+        document.getElementById('btn-backup-vault').addEventListener('click', function () {
+          window.KinepoolEngine.exportVaultSnapshot();
+        });
+
+        populateCategories();
+        ['asset-category', 'asset-gross-inr', 'asset-year', 'asset-condition', 'asset-verification'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateValuationPreview);
+          document.getElementById(id).addEventListener('change', updateValuationPreview);
+        });
+        updateValuationPreview();
+
+        document.getElementById('asset-proof-file').addEventListener('change', async function (e) {
+          const file = e.target.files[0];
+          if (!file) {
+            currentDocHash = null;
+            document.getElementById('asset-doc-hash-preview').textContent = 'Document Digest: None selected';
+            return;
+          }
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = '';
+          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+          currentDocHash = await window.KinepoolEngine.sha256Hex(file.name + ':' + file.size + ':' + binary.slice(0, 4096));
+          document.getElementById('asset-doc-hash-preview').textContent = 'Document SHA-256: ' + currentDocHash;
+          document.getElementById('asset-verification').value = 'DOCUMENT-HASHED';
+          updateValuationPreview();
+        });
+
+        document.getElementById('form-register-asset').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const fb = document.getElementById('asset-form-feedback');
+          fb.classList.add('hidden');
+          try {
+            const rec = await window.KinepoolEngine.registerAsset({
+              categoryCode: document.getElementById('asset-category').value,
+              title: document.getElementById('asset-title').value,
+              grossInr: document.getElementById('asset-gross-inr').value,
+              purchaseYear: document.getElementById('asset-year').value,
+              condition: document.getElementById('asset-condition').value,
+              verificationTier: document.getElementById('asset-verification').value,
+              serialOrDocRef: document.getElementById('asset-serial-ref').value,
+              documentHash: currentDocHash
+            });
+            fb.className = 'rounded-lg px-3.5 py-2.5 text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+            fb.textContent = 'Minted ' + rec.netKineMinted.toFixed(2) + ' K into Bucket B (ID: ' + rec.kutsAssetId + ').';
+            fb.classList.remove('hidden');
+            document.getElementById('asset-title').value = '';
+            document.getElementById('asset-serial-ref').value = '';
+            renderPage();
+          } catch (err) {
+            fb.className = 'rounded-lg px-3.5 py-2.5 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200';
+            fb.textContent = err.message;
+            fb.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('block-search-input').addEventListener('input', function () {
+          const state = window.KinepoolEngine.getActiveState();
+          if (state) renderBlockExplorer(state);
+        });
+
+        ['btn-close-cert', 'btn-close-cert-footer'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function () {
+            document.getElementById('modal-certificate').classList.add('hidden');
+          });
+        });
+
+        renderPage();
+      });
+    })();
+  </script>
+</body>
+</html>

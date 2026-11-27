@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinepool • Global Resource Ledger (KUTS Rev 8.2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #060913;
+      --bg-card: #0f172a;
+      --border-glow: rgba(56, 189, 248, 0.18);
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+    }
+    body {
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 80%, rgba(16, 185, 129, 0.07), transparent 38%);
+      min-height: 100vh;
+    }
+    .font-mono-kuts {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
+    .glass-card-subtle {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .pulse-unsaved {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Sandbox Mode Banner -->
+  <div id="sandbox-banner" class="hidden bg-amber-500/15 border-b border-amber-500/40 text-amber-200 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span class="font-semibold" data-i18n="sandbox.bannerTitle">SANDBOX PREVIEW MODE</span>
+        <span class="text-amber-300/90" data-i18n="sandbox.bannerDesc">Simulated SUB-01 session for exploration. Official ledger export is disabled until a real THRINC000 voucher is activated.</span>
+      </div>
+      <button id="btn-exit-sandbox" type="button" class="px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition" data-i18n="sandbox.exitBtn">
+        Exit Sandbox & Activate Real Voucher
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-sky-400/15 bg-[#060913]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand & Master Origin (Clickable Home Link) -->
+      <a href="index.html" class="flex items-center gap-3 group" title="Return to Home Dashboard">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/25 to-emerald-500/20 border border-sky-400/30 flex items-center justify-center group-hover:border-sky-400 transition">
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition">KINEPOOL</span>
+            <span translate="no" class="font-mono-kuts text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">KUTS REV 8.2</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            <span data-i18n="header.subtitle">Global Resource Ledger</span> •
+            <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span>
+          </p>
+        </div>
+      </a>
+
+      <!-- Portal Navigation Links -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium" data-i18n="nav.dashboard">
+          Dashboard & Wallet
+        </a>
+        <a href="asset-ledger.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.assetLedger">
+          Asset Ledger
+        </a>
+        <a href="node-directory.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.nodeDirectory">
+          Node & Minter
+        </a>
+      </nav>
+
+      <!-- Global Controls: Language Selector & Vault Backup -->
+      <div class="flex items-center gap-2.5">
+        <label for="lang-selector" class="sr-only">Language</label>
+        <select id="lang-selector" aria-label="Language" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-sky-400">
+          <option value="en">English (Official)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="zh">中文 (Chinese)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="fr">Français (French)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="pt">Português (Portuguese)</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="ur">اردو (Urdu)</option>
+          <option value="ru">Русский (Russian)</option>
+          <option value="de">Deutsch (German)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="pcm">Nigerian Pidgin</option>
+        </select>
+
+        <button id="btn-backup-vault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-100 transition" title="Download portable .kinepool.json ledger snapshot">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span data-i18n="header.backupVault">Backup Vault</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Flat-Root Brand Hero Banner -->
+    <div class="glass-card rounded-2xl overflow-hidden border-sky-400/20">
+      <img src="pinaleaf-banner.png" alt="Pinaleaf Advancements LLP • Kinepool Global Resource Ledger"
+           onerror="this.parentElement.style.display='none'"
+           class="w-full h-auto aspect-[21/9] object-contain bg-[#060913]"/>
+    </div>
+
+    <!-- Top Protocol Telemetry Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-card-subtle rounded-xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400" data-i18n="telemetry.parityLabel">Unit Parity Anchor</div>
+        <div translate="no" class="font-mono-kuts text-base sm:text-lg font-semibold text-white mt-1">1.00 K = $2.00 USD</div>
+        <div class="text-xs text-slate-400 mt-0.5" data-i18n="telemetry.paritySub">100 Flux = 1.00 Kine ($0.02/Flux)</div>
+      </div>
+
+      <div class="glass-card-subtle rounded-xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400" data-i18n="telemetry.epochLabel">Vesting Unlock Cycle</div>
+        <div translate="no" class="font-mono-kuts text-base sm:text-lg font-semibold text-sky-400 mt-1">2.5% / 39 Days</div>
+        <div class="text-xs text-slate-400 mt-0.5" data-i18n="telemetry.epochSub">1 Expanse-Epoch • 100% in 1,546d</div>
+      </div>
+
+      <div class="glass-card-subtle rounded-xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400" data-i18n="telemetry.clockLabel">Live KUTS Chronometry</div>
+        <div id="live-kuts-tick" translate="no" class="font-mono-kuts text-xs sm:text-sm font-semibold text-emerald-400 mt-1.5 truncate">00.01.14.92.18.44.09.31.50.12.00</div>
+        <div id="live-utc-clock" translate="no" class="font-mono-kuts text-[11px] text-slate-400 mt-1">UTC SYNCING...</div>
+      </div>
+
+      <div class="glass-card-subtle rounded-xl p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400" data-i18n="telemetry.issuerLabel">Principal Closed-Loop Issuer</div>
+        <div translate="no" class="text-sm sm:text-base font-semibold text-white mt-1">Pinaleaf Advancements LLP</div>
+        <div class="text-xs text-slate-400 mt-0.5" data-i18n="telemetry.issuerSub">Zero-DB Static & IPFS Verified</div>
+      </div>
+    </section>
+
+    <!-- ENTRY GATE (Shown when no active subscriber or sandbox session is loaded) -->
+    <section id="entry-gate-section" class="space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border-sky-400/25">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-400/25" data-i18n="gate.badge">
+            Closed-Loop Subscriber & Asset Ledger
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white mt-3" data-i18n="gate.title">
+            Activate Your Kinepool Subscriber Vault
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed" data-i18n="gate.subtitle">
+            Register real-world and digital assets, unlock 2.5% Asset-Backed Kine every 39-day cycle, and settle Pinaleaf Advancements LLP business, publishing, and compliance services 100% inside your closed-loop wallet.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+          <!-- Card 1: Activate Category 12 Voucher -->
+          <div class="lg:col-span-2 glass-card-subtle rounded-xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-semibold text-white" data-i18n="gate.voucherHeading">
+                1. Redeem THRINC000 Activation Voucher (Category 12)
+              </h2>
+              <span translate="no" class="font-mono-kuts text-xs text-sky-400">SUB-01 → SUB-05</span>
+            </div>
+
+            <form id="form-activate-voucher" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="input-subscriber-name" class="block text-xs font-medium text-slate-300 mb-1" data-i18n="gate.holderLabel">
+                    Subscriber / Enterprise Name
+                  </label>
+                  <input id="input-subscriber-name" type="text" required placeholder="e.g., Arjun Nair / Malabar Foods"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                </div>
+
+                <div>
+                  <label for="input-node-index" class="block text-xs font-medium text-slate-300 mb-1" data-i18n="gate.nodeIndexLabel">
+                    12-Digit Node Index (GG-PP-SS-RR-AA-UU)
+                  </label>
+                  <input id="input-node-index" type="text" required translate="no" placeholder="01-01-01-01-01-01"
+                    pattern="^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$"
+                    class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+                </div>
+              </div>
+
+              <div>
+                <label for="input-voucher-code" class="block text-xs font-medium text-slate-300 mb-1" data-i18n="gate.voucherCodeLabel">
+                  Signed Category 12 Voucher Payload / Serial
+                </label>
+                <textarea id="input-voucher-code" rows="2" required translate="no"
+                  placeholder="Paste your signed THRINC000 Category 12 Voucher token here..."
+                  class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-sky-200 placeholder-slate-600 focus:outline-none focus:border-sky-400"></textarea>
+              </div>
+
+              <div id="voucher-error-box" class="hidden rounded-lg bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20" data-i18n="gate.activateBtn">
+                  Verify & Activate Subscriber Vault
+                </button>
+
+                <label for="input-restore-file" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition">
+                  <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+                  </svg>
+                  <span data-i18n="gate.restoreBtn">Restore .kinepool.json Backup</span>
+                  <input id="input-restore-file" type="file" accept=".json,.kinepool.json" class="hidden" />
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <!-- Card 2: Live Sandbox Preview Mode -->
+          <div class="glass-card-subtle rounded-xl p-5 sm:p-6 flex flex-col justify-between border-amber-400/25">
+            <div class="space-y-3">
+              <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30" data-i18n="gate.sandboxBadge">
+                NO VOUCHER YET?
+              </span>
+              <h2 class="text-base sm:text-lg font-semibold text-white" data-i18n="gate.sandboxHeading">
+                2. Try Live Sandbox Preview
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="gate.sandboxDesc">
+                Explore a pre-loaded SUB-01 Basic Subscription vault (209 Flux Bucket A + sample registered asset). Test the 39-day vesting gauge and 50–50 Kine service checkout before purchasing a ₹472 voucher.
+              </p>
+            </div>
+
+            <div class="pt-5 space-y-2.5">
+              <button id="btn-launch-sandbox" type="button" class="w-full py-2.5 px-4 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-sm transition" data-i18n="gate.sandboxBtn">
+                Launch Interactive Sandbox
+              </button>
+              <p class="text-[11px] text-slate-400 text-center" data-i18n="gate.sandboxNote">
+                Isolated browser preview • Zero ledger commitment
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscription Tiers Reference Table (SUB-01 to SUB-05) -->
+        <div class="mt-8 pt-6 border-t border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-semibold text-slate-200" data-i18n="tiers.heading">
+              Official Subscription Tiers & Total Portfolio Caps (Annual Cycle = 386 Days)
+            </h3>
+            <span class="text-xs text-slate-400" data-i18n="tiers.contactNote">
+              To obtain an Activation Voucher: +91 62385 12583 • pinaleaf@outlook.com
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2.5 px-3" data-i18n="tiers.colTier">Tier</th>
+                  <th class="py-2.5 px-3" data-i18n="tiers.colFee">Annual Fee (incl. 18% GST)</th>
+                  <th class="py-2.5 px-3" data-i18n="tiers.colCredit">Bucket A Net Credit (97%)</th>
+                  <th class="py-2.5 px-3" data-i18n="tiers.colAssets">Max Assets (@10 Flux)</th>
+                  <th class="py-2.5 px-3" data-i18n="tiers.colCap">Total Portfolio Cap</th>
+                  <th class="py-2.5 px-3" data-i18n="tiers.colYr1">Year-1 Unlocked (25%)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70 font-mono-kuts text-slate-200">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">SUB-01 • Basic (Individual)</td>
+                  <td class="py-2.5 px-3">₹472 <span class="text-slate-400">(₹400 base)</span></td>
+                  <td class="py-2.5 px-3 text-emerald-400">209 Flux (2.09 K)</td>
+                  <td class="py-2.5 px-3">20 assets</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">200.00 K</td>
+                  <td class="py-2.5 px-3 text-amber-300">50.00 K</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">SUB-02 • Micro Corporate</td>
+                  <td class="py-2.5 px-3">₹2,360 <span class="text-slate-400">(₹2,000 base)</span></td>
+                  <td class="py-2.5 px-3 text-emerald-400">1,045 Flux (10.45 K)</td>
+                  <td class="py-2.5 px-3">100 assets</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">1,000.00 K</td>
+                  <td class="py-2.5 px-3 text-amber-300">250.00 K</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">SUB-03 • Small Corporate</td>
+                  <td class="py-2.5 px-3">₹5,900 <span class="text-slate-400">(₹5,000 base)</span></td>
+                  <td class="py-2.5 px-3 text-emerald-400">2,612 Flux (26.12 K)</td>
+                  <td class="py-2.5 px-3">250 assets</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">2,500.00 K</td>
+                  <td class="py-2.5 px-3 text-amber-300">625.00 K</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">SUB-04 • Medium Corporate</td>
+                  <td class="py-2.5 px-3">₹14,160 <span class="text-slate-400">(₹12,000 base)</span></td>
+                  <td class="py-2.5 px-3 text-emerald-400">6,268 Flux (62.68 K)</td>
+                  <td class="py-2.5 px-3">600 assets</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">6,000.00 K</td>
+                  <td class="py-2.5 px-3 text-amber-300">1,500.00 K</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">SUB-05 • Big Corporate</td>
+                  <td class="py-2.5 px-3">₹29,500 <span class="text-slate-400">(₹25,000 base)</span></td>
+                  <td class="py-2.5 px-3 text-emerald-400">13,059 Flux (130.59 K)</td>
+                  <td class="py-2.5 px-3">1,300 assets</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">13,000.00 K</td>
+                  <td class="py-2.5 px-3 text-amber-300">3,250.00 K</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE SUBSCRIBER DASHBOARD (Hidden until activated or sandbox launched) -->
+    <section id="active-dashboard-section" class="hidden space-y-8">
+
+      <!-- Subscriber Identity & Portfolio Cap Header Card -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="dash-tier-badge" translate="no" class="font-mono-kuts px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-bold">
+              SUB-01
+            </span>
+            <span id="dash-node-index" translate="no" class="font-mono-kuts text-xs sm:text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded">
+              01-01-01-01-01-01
+            </span>
+            <span class="text-xs text-slate-400">
+              <span data-i18n="dash.fxRateLabel">Locked Epoch Floor:</span>
+              <strong id="dash-fx-rate" translate="no" class="font-mono-kuts text-slate-200">₹173.40 / K</strong>
+            </span>
+          </div>
+          <h1 id="dash-holder-name" class="text-xl sm:text-2xl font-bold text-white">Subscriber Name</h1>
+          <p class="text-xs text-slate-400">
+            <span data-i18n="dash.cycleProgress">Subscription Cycle Day:</span>
+            <span id="dash-cycle-day" translate="no" class="font-mono-kuts text-slate-200">Day 1 / 386</span>
+            • <span data-i18n="dash.epochsElapsed">Completed 39-Day Unlock Cycles:</span>
+            <span id="dash-epochs-completed" translate="no" class="font-mono-kuts text-sky-300">0 / 40</span>
+          </p>
+        </div>
+
+        <!-- Portfolio Cap Meter & Top-Up Trigger -->
+        <div class="w-full lg:w-96 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300 font-medium" data-i18n="dash.portfolioCapLabel">Total Asset Portfolio Cap Used</span>
+            <span id="dash-cap-text" translate="no" class="font-mono-kuts text-sky-300">0.00 / 200.00 K</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="dash-cap-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="dash-asset-count" translate="no" class="font-mono-kuts text-[11px] text-slate-400">0 / 20 Assets Registered</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-open-topup-modal" type="button" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2" data-i18n="dash.redeemTopupLink">
+                + Redeem Top-Up / Upgrade Voucher
+              </button>
+              <button id="btn-lock-vault" type="button" class="text-xs text-slate-400 hover:text-rose-300" data-i18n="dash.switchVaultBtn">
+                Switch Vault
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Bucket Closed-Loop Wallet Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Bucket A: Purchased Operational Wallet -->
+        <div class="glass-card rounded-2xl p-6 border-emerald-400/25 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30" data-i18n="wallet.bucketABadge">
+                BUCKET A • 100% IMMEDIATELY SPENDABLE
+              </span>
+              <span class="text-xs text-slate-400" data-i18n="wallet.zeroWait">0 Vesting Wait</span>
+            </div>
+            <h2 class="text-lg font-semibold text-white mt-3" data-i18n="wallet.bucketATitle">
+              Purchased Operational Wallet
+            </h2>
+            <p class="text-xs text-slate-400 mt-1" data-i18n="wallet.bucketADesc">
+              Funded by your subscription & top-up vouchers. Pays up to 100% of any Pinaleaf service fee or 10 Flux (0.10 K) asset verification fee.
+            </p>
+
+            <div class="mt-5 flex items-baseline gap-3">
+              <span id="wallet-bucket-a-kine" translate="no" class="font-mono-kuts text-3xl sm:text-4xl font-bold text-emerald-400">2.09 K</span>
+              <span id="wallet-bucket-a-flux" translate="no" class="font-mono-kuts text-sm text-slate-300">(209 Flux)</span>
+            </div>
+            <div id="wallet-bucket-a-inr" translate="no" class="font-mono-kuts text-xs text-slate-400 mt-1">
+              ≈ ₹362.41 Operational Value
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <a href="asset-ledger.html" class="inline-flex items-center gap-1.5 font-semibold text-sky-400 hover:text-sky-300" data-i18n="wallet.registerAssetCta">
+              Register New Asset (10 Flux RVE Fee) →
+            </a>
+            <button id="btn-simulate-cycle" type="button" class="hidden px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 font-medium" data-i18n="sandbox.advanceCycleBtn">
+              + Simulate 39-Day Cycle
+            </button>
+          </div>
+        </div>
+
+        <!-- Bucket B: Asset-Backed Kine Reserve (Option C Smooth Vesting) -->
+        <div class="glass-card rounded-2xl p-6 border-sky-400/25 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30" data-i18n="wallet.bucketBBadge">
+                BUCKET B • OPTION C SMOOTH VESTING
+              </span>
+              <span class="text-xs text-slate-400" data-i18n="wallet.vestingRateTag">2.5% / 39 Days</span>
+            </div>
+            <h2 class="text-lg font-semibold text-white mt-3" data-i18n="wallet.bucketBTitle">
+              Asset-Backed Kine Reserve
+            </h2>
+            <p class="text-xs text-slate-400 mt-1" data-i18n="wallet.bucketBDesc">
+              Minted from verified assets (Categories 01–16). Unlocked balance pays up to 50% of any Pinaleaf service fee alongside 50% from Bucket A.
+            </p>
+
+            <div class="grid grid-cols-2 gap-4 mt-5">
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400" data-i18n="wallet.unlockedSpendable">Unlocked & Spendable</div>
+                <div id="wallet-bucket-b-unlocked" translate="no" class="font-mono-kuts text-xl sm:text-2xl font-bold text-sky-400 mt-0.5">0.00 K</div>
+                <div id="wallet-bucket-b-unlocked-inr" translate="no" class="font-mono-kuts text-[11px] text-slate-400">≈ ₹0.00</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400" data-i18n="wallet.lockedVesting">Scheduled Vesting</div>
+                <div id="wallet-bucket-b-locked" translate="no" class="font-mono-kuts text-xl sm:text-2xl font-bold text-slate-200 mt-0.5">0.00 K</div>
+                <div id="wallet-bucket-b-total" translate="no" class="font-mono-kuts text-[11px] text-slate-400">Total Minted: 0.00 K</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span data-i18n="wallet.vestingScheduleLabel">4-Year Linear Unlock (25% / Year • Zero Permanent Lock)</span>
+              <span id="wallet-vesting-pct" translate="no" class="font-mono-kuts text-sky-300">0.0% Unlocked</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="wallet-vesting-bar" class="h-full bg-sky-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinaleaf Advancements LLP Closed-Loop Service Redemption Catalog -->
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="services.title">
+              Pinaleaf Advancements LLP • Closed-Loop Service Redemption
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="services.subtitle">
+              Settle service fees 100% via Bucket A, or up to 50% via unlocked Bucket B + 50% via Bucket A. Applicable GST & government statutory challans are paid 100% in INR.
+            </p>
+          </div>
+          <span translate="no" class="font-mono-kuts text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">
+            PRINCIPAL BILLING: THRINC000
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Service SKU Selector -->
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="service-sku-grid">
+            <!-- SKU 1 -->
+            <button type="button" data-sku="PNL-AI-SOP" data-fee="200" data-gst="36" data-govt="0"
+              class="sku-card text-left rounded-xl p-4 bg-slate-950/75 border border-sky-400/50 ring-1 ring-sky-400/30 hover:border-sky-400 transition">
+              <div class="flex items-center justify-between">
+                <span translate="no" class="font-mono-kuts text-xs font-semibold text-sky-400">PNL-AI-SOP</span>
+                <span translate="no" class="font-mono-kuts text-sm font-bold text-white">₹200</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1.5" data-i18n="sku.aiSopTitle">AI Prompt & Office SOP Pack</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="sku.aiSopDesc">Custom multilingual workflow & AI prompt toolkit • GST ₹36</div>
+            </button>
+
+            <!-- SKU 2 -->
+            <button type="button" data-sku="PNL-UDYAM" data-fee="300" data-gst="54" data-govt="0"
+              class="sku-card text-left rounded-xl p-4 bg-slate-950/75 border border-slate-800 hover:border-sky-400/50 transition">
+              <div class="flex items-center justify-between">
+                <span translate="no" class="font-mono-kuts text-xs font-semibold text-sky-400">PNL-UDYAM</span>
+                <span translate="no" class="font-mono-kuts text-sm font-bold text-white">₹300</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1.5" data-i18n="sku.udyamTitle">MSME Udyam Registration Assist</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="sku.udyamDesc">End-to-end Udyam certificate filing & NIC classification • GST ₹54</div>
+            </button>
+
+            <!-- SKU 3 -->
+            <button type="button" data-sku="PNL-FSSAI" data-fee="400" data-gst="72" data-govt="100"
+              class="sku-card text-left rounded-xl p-4 bg-slate-950/75 border border-slate-800 hover:border-sky-400/50 transition">
+              <div class="flex items-center justify-between">
+                <span translate="no" class="font-mono-kuts text-xs font-semibold text-sky-400">PNL-FSSAI</span>
+                <span translate="no" class="font-mono-kuts text-sm font-bold text-white">₹400</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1.5" data-i18n="sku.fssaiTitle">FSSAI Basic Food Registration</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="sku.fssaiDesc">Service ₹400 + GST ₹72 + ₹100 Govt Challan (100% INR)</div>
+            </button>
+
+            <!-- SKU 4 -->
+            <button type="button" data-sku="PNL-FSR" data-fee="500" data-gst="90" data-govt="0"
+              class="sku-card text-left rounded-xl p-4 bg-slate-950/75 border border-slate-800 hover:border-sky-400/50 transition">
+              <div class="flex items-center justify-between">
+                <span translate="no" class="font-mono-kuts text-xs font-semibold text-sky-400">PNL-FSR</span>
+                <span translate="no" class="font-mono-kuts text-sm font-bold text-white">₹500</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1.5" data-i18n="sku.fsrTitle">Future Self Report (FSR)</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="sku.fsrDesc">Personalized strategic life & milestone blueprint • GST ₹90</div>
+            </button>
+
+            <!-- SKU 5 -->
+            <button type="button" data-sku="PNL-DPR" data-fee="2000" data-gst="360" data-govt="0"
+              class="sku-card sm:col-span-2 text-left rounded-xl p-4 bg-slate-950/75 border border-slate-800 hover:border-sky-400/50 transition">
+              <div class="flex items-center justify-between">
+                <span translate="no" class="font-mono-kuts text-xs font-semibold text-emerald-400">PNL-DPR • ENTERPRISE</span>
+                <span translate="no" class="font-mono-kuts text-sm font-bold text-white">₹2,000</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1.5" data-i18n="sku.dprTitle">MSME Bank Project Report (DPR) & Financial Projection</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="sku.dprDesc">Complete CMA/DPR dossier for Mudra/MSME credit • Service ₹2,000 + GST ₹360</div>
+            </button>
+          </div>
+
+          <!-- Right: Pure Closed-Loop Checkout Breakdown -->
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <span class="text-xs uppercase tracking-wider text-slate-400" data-i18n="checkout.summaryTitle">Settlement Breakdown</span>
+                <span id="checkout-sku-code" translate="no" class="font-mono-kuts text-xs font-bold text-sky-400">PNL-AI-SOP</span>
+              </div>
+
+              <!-- Mode Toggle -->
+              <div>
+                <label for="checkout-mode" class="block text-xs text-slate-400 mb-1" data-i18n="checkout.modeLabel">Wallet Settlement Split</label>
+                <select id="checkout-mode" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+                  <option value="SPLIT_50_50" data-i18n="checkout.modeSplit">Up to 50% Bucket B + Remaining Bucket A</option>
+                  <option value="BUCKET_A_100" data-i18n="checkout.modeFullA">100% Bucket A (Purchased Wallet)</option>
+                </select>
+              </div>
+
+              <div class="space-y-1.5 text-xs pt-1">
+                <div class="flex justify-between text-slate-300">
+                  <span data-i18n="checkout.serviceFee">Pinaleaf Service Fee (100% Kine):</span>
+                  <span id="checkout-fee-inr" translate="no" class="font-mono-kuts">₹200.00 (1.15 K)</span>
+                </div>
+                <div class="flex justify-between text-sky-300">
+                  <span data-i18n="checkout.fromBucketB">From Unlocked Bucket B (max 50%):</span>
+                  <span id="checkout-bucket-b-kine" translate="no" class="font-mono-kuts">0.00 K</span>
+                </div>
+                <div class="flex justify-between text-emerald-300">
+                  <span data-i18n="checkout.fromBucketA">From Bucket A Purchased Wallet:</span>
+                  <span id="checkout-bucket-a-kine" translate="no" class="font-mono-kuts">1.15 K</span>
+                </div>
+                <div class="flex justify-between text-amber-300 pt-1.5 border-t border-slate-800/80">
+                  <span data-i18n="checkout.inrTaxChallan">GST (18%) + Govt Challan (100% INR):</span>
+                  <span id="checkout-inr-due" translate="no" class="font-mono-kuts font-semibold">₹36.00 INR</span>
+                </div>
+              </div>
+
+              <!-- 3-Line Checkout Compliance & Tax Transparency Box -->
+              <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-400 space-y-1 leading-relaxed">
+                <p data-i18n="compliance.line1">1. Closed-Loop Utility: Kine/Flux is non-transferable and redeemable solely for Pinaleaf Advancements LLP services.</p>
+                <p data-i18n="compliance.line2">2. Pure Wallet Rule: Service fees are settled 100% in Kine (Bucket A + up to 50% Bucket B); GST & statutory fees are paid 100% in INR.</p>
+                <p data-i18n="compliance.line3">3. Top-Up Rule: If Bucket A is short, purchase a Kine/Flux Top-Up Voucher from THRINC000 before confirming.</p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div id="checkout-feedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+              <button id="btn-confirm-redemption" type="button" class="w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition" data-i18n="checkout.confirmBtn">
+                Confirm Kine Service Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Ledger Activity Stream -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="ledger.recentTitle">
+            Hash-Chained Vault Transaction Log
+          </h2>
+          <a href="asset-ledger.html" class="text-xs text-sky-400 hover:text-sky-300 font-medium" data-i18n="ledger.viewFullLink">
+            Open Full Asset & Block Explorer →
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3" data-i18n="ledger.colBlock">Block #</th>
+                <th class="py-2.5 px-3" data-i18n="ledger.colType">Event Type</th>
+                <th class="py-2.5 px-3" data-i18n="ledger.colDetails">Details</th>
+                <th class="py-2.5 px-3" data-i18n="ledger.colDelta">Kine / Flux Delta</th>
+                <th class="py-2.5 px-3" data-i18n="ledger.colHash">SHA-256 Digest</th>
+              </tr>
+            </thead>
+            <tbody id="recent-blocks-tbody" class="divide-y divide-slate-800/70 font-mono-kuts text-slate-200">
+              <tr>
+                <td colspan="5" class="py-6 text-center text-slate-500 font-sans" data-i18n="ledger.emptyMsg">
+                  No blocks recorded in this vault yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Redeem Top-Up / Tier Upgrade Voucher -->
+  <div id="modal-topup" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border-sky-400/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-white" data-i18n="topup.title">
+          Redeem Bucket A Top-Up or Tier Upgrade Voucher
+        </h3>
+        <button id="btn-close-topup-modal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed" data-i18n="topup.desc">
+        Paste a signed THRINC000 Top-Up Voucher to load Bucket A (100% immediately spendable) or upgrade your tier cap (SUB-01 → SUB-05) without resetting existing asset vesting timers.
+      </p>
+      <textarea id="input-topup-voucher" rows="3" translate="no" placeholder="Paste signed Category 12 Top-Up / Upgrade Voucher payload..."
+        class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 p-3 text-xs text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-sky-400"></textarea>
+      <div id="topup-error-box" class="hidden rounded-lg bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs text-rose-200"></div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-topup" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200" data-i18n="topup.cancelBtn">
+          Cancel
+        </button>
+        <button id="btn-apply-topup" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold" data-i18n="topup.applyBtn">
+          Credit Bucket A Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 mt-12 py-6 px-4 text-center text-xs text-slate-400 space-y-1">
+    <p>
+      <strong class="text-slate-200">Pinaleaf Advancements LLP</strong> • Master Origin Node <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span> (Kanimangalam, Thrissur, Kerala 680027)
+    </p>
+    <p translate="no" class="font-mono-kuts text-[11px] text-slate-500">
+      +91 62385 12583 • pinaleaf@outlook.com • Zero-DB Static & IPFS Hash-Chained Ledger (KUTS Rev 8.2)
+    </p>
+  </footer>
+
+  <!-- Core Scripts (Zero external API fetch; works on Render, Kubo IPFS & file://) -->
+  <script src="kinepool-i18n.js"></script>
+  <script src="kinepool-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      let selectedSku = { code: 'PNL-AI-SOP', feeInr: 200, gstInr: 36, govtInr: 0 };
+
+      function updateLiveClock() {
+        const now = new Date();
+        const utcEl = document.getElementById('live-utc-clock');
+        const tickEl = document.getElementById('live-kuts-tick');
+        if (utcEl) utcEl.textContent = now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+        if (tickEl && window.KinepoolEngine && typeof window.KinepoolEngine.computeKutsTimestamp === 'function') {
+          tickEl.textContent = window.KinepoolEngine.computeKutsTimestamp(now);
+        }
+      }
+
+      function renderCheckoutMath() {
+        const engine = window.KinepoolEngine;
+        const mode = document.getElementById('checkout-mode').value;
+        const state = engine ? engine.getActiveState() : null;
+        const fxRate = state && state.fxFloorRate ? state.fxFloorRate : 173.40;
+        const unlockedB = state ? state.bucketBUnlockedKine : 0;
+
+        const totalServiceKine = +(selectedSku.feeInr / fxRate).toFixed(4);
+        let fromB = 0;
+        if (mode === 'SPLIT_50_50') {
+          fromB = +Math.min(totalServiceKine * 0.5, unlockedB).toFixed(4);
+        }
+        const fromA = +(totalServiceKine - fromB).toFixed(4);
+        const totalInrStatutory = +(selectedSku.gstInr + selectedSku.govtInr).toFixed(2);
+
+        document.getElementById('checkout-sku-code').textContent = selectedSku.code;
+        document.getElementById('checkout-fee-inr').textContent =
+          '₹' + selectedSku.feeInr.toFixed(2) + ' (' + totalServiceKine.toFixed(2) + ' K)';
+        document.getElementById('checkout-bucket-b-kine').textContent = fromB.toFixed(2) + ' K';
+        document.getElementById('checkout-bucket-a-kine').textContent = fromA.toFixed(2) + ' K';
+        document.getElementById('checkout-inr-due').textContent = '₹' + totalInrStatutory.toFixed(2) + ' INR';
+      }
+
+      function renderDashboard() {
+        const engine = window.KinepoolEngine;
+        if (!engine) return;
+
+        const state = engine.getActiveState();
+        const entryGate = document.getElementById('entry-gate-section');
+        const activeDash = document.getElementById('active-dashboard-section');
+        const sandboxBanner = document.getElementById('sandbox-banner');
+        const simBtn = document.getElementById('btn-simulate-cycle');
+
+        if (!state) {
+          entryGate.classList.remove('hidden');
+          activeDash.classList.add('hidden');
+          sandboxBanner.classList.add('hidden');
+          renderCheckoutMath();
+          return;
+        }
+
+        entryGate.classList.add('hidden');
+        activeDash.classList.remove('hidden');
+
+        if (state.isSandbox) {
+          sandboxBanner.classList.remove('hidden');
+          simBtn.classList.remove('hidden');
+        } else {
+          sandboxBanner.classList.add('hidden');
+          simBtn.classList.add('hidden');
+        }
+
+        const fx = state.fxFloorRate || 173.40;
+        document.getElementById('dash-tier-badge').textContent = state.tierCode;
+        document.getElementById('dash-node-index').textContent = state.nodeIndex;
+        document.getElementById('dash-fx-rate').textContent = '₹' + fx.toFixed(2) + ' / K';
+        document.getElementById('dash-holder-name').textContent = state.holderName;
+        document.getElementById('dash-cycle-day').textContent = 'Day ' + state.cycleDay + ' / 386';
+        document.getElementById('dash-epochs-completed').textContent = state.completedEpochs + ' / 40';
+
+        const capPct = Math.min(100, (state.portfolioUsedKine / state.portfolioCapKine) * 100);
+        document.getElementById('dash-cap-text').textContent =
+          state.portfolioUsedKine.toFixed(2) + ' / ' + state.portfolioCapKine.toFixed(2) + ' K';
+        document.getElementById('dash-cap-bar').style.width = capPct.toFixed(1) + '%';
+        document.getElementById('dash-asset-count').textContent =
+          state.assets.length + ' / ' + state.maxAssets + ' Assets Registered';
+
+        // Bucket A
+        const bucketAKine = state.bucketAFlux / 100;
+        document.getElementById('wallet-bucket-a-kine').textContent = bucketAKine.toFixed(2) + ' K';
+        document.getElementById('wallet-bucket-a-flux').textContent = '(' + Math.round(state.bucketAFlux) + ' Flux)';
+        document.getElementById('wallet-bucket-a-inr').textContent = '≈ ₹' + (bucketAKine * fx).toFixed(2) + ' Operational Value';
+
+        // Bucket B
+        document.getElementById('wallet-bucket-b-unlocked').textContent = state.bucketBUnlockedKine.toFixed(2) + ' K';
+        document.getElementById('wallet-bucket-b-unlocked-inr').textContent = '≈ ₹' + (state.bucketBUnlockedKine * fx).toFixed(2);
+        document.getElementById('wallet-bucket-b-locked').textContent = state.bucketBLockedKine.toFixed(2) + ' K';
+        document.getElementById('wallet-bucket-b-total').textContent = 'Total Minted: ' + state.bucketBTotalKine.toFixed(2) + ' K';
+
+        const vestPct = state.bucketBTotalKine > 0
+          ? Math.min(100, (state.bucketBUnlockedKine / state.bucketBTotalKine) * 100)
+          : 0;
+        document.getElementById('wallet-vesting-pct').textContent = vestPct.toFixed(1) + '% Unlocked';
+        document.getElementById('wallet-vesting-bar').style.width = vestPct.toFixed(1) + '%';
+
+        // Recent Blocks Table
+        const tbody = document.getElementById('recent-blocks-tbody');
+        if (state.blocks && state.blocks.length > 0) {
+          tbody.innerHTML = state.blocks.slice(-6).reverse().map(function (blk) {
+            return '<tr class="hover:bg-slate-900/50">' +
+              '<td class="py-2.5 px-3 text-sky-300">#' + blk.index + '</td>' +
+              '<td class="py-2.5 px-3">' + blk.type + '</td>' +
+              '<td class="py-2.5 px-3 font-sans text-slate-300">' + blk.summary + '</td>' +
+              '<td class="py-2.5 px-3 text-emerald-400">' + blk.deltaDisplay + '</td>' +
+              '<td class="py-2.5 px-3 text-slate-500">' + blk.hash.slice(0, 16) + '…</td>' +
+              '</tr>';
+          }).join('');
+        }
+
+        renderCheckoutMath();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        // Language selector
+        const langSelect = document.getElementById('lang-selector');
+        if (window.KINEPOOL_I18N) {
+          const savedLang = localStorage.getItem('kinepool_lang') || 'en';
+          langSelect.value = savedLang;
+          window.KINEPOOL_I18N.applyLanguage(savedLang);
+        }
+        langSelect.addEventListener('change', function (e) {
+          const code = e.target.value;
+          localStorage.setItem('kinepool_lang', code);
+          if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(code);
+        });
+
+        // SKU selection cards
+        document.querySelectorAll('.sku-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            document.querySelectorAll('.sku-card').forEach(function (c) {
+              c.classList.remove('border-sky-400/50', 'ring-1', 'ring-sky-400/30');
+              c.classList.add('border-slate-800');
+            });
+            card.classList.remove('border-slate-800');
+            card.classList.add('border-sky-400/50', 'ring-1', 'ring-sky-400/30');
+            selectedSku = {
+              code: card.dataset.sku,
+              feeInr: parseFloat(card.dataset.fee),
+              gstInr: parseFloat(card.dataset.gst),
+              govtInr: parseFloat(card.dataset.govt)
+            };
+            renderCheckoutMath();
+          });
+        });
+
+        document.getElementById('checkout-mode').addEventListener('change', renderCheckoutMath);
+
+        // Activate Voucher Form
+        document.getElementById('form-activate-voucher').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const errBox = document.getElementById('voucher-error-box');
+          errBox.classList.add('hidden');
+          try {
+            const holderName = document.getElementById('input-subscriber-name').value.trim();
+            const nodeIndex = document.getElementById('input-node-index').value.trim();
+            const voucherCode = document.getElementById('input-voucher-code').value.trim();
+            await window.KinepoolEngine.activateSubscriptionVoucher({ holderName, nodeIndex, voucherCode });
+            renderDashboard();
+          } catch (err) {
+            errBox.textContent = err.message || 'Invalid Category 12 Activation Voucher.';
+            errBox.classList.remove('hidden');
+          }
+        });
+
+        // Restore .kinepool.json
+        document.getElementById('input-restore-file').addEventListener('change', async function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const errBox = document.getElementById('voucher-error-box');
+          errBox.classList.add('hidden');
+          try {
+            const text = await file.text();
+            await window.KinepoolEngine.importVaultSnapshot(text);
+            renderDashboard();
+          } catch (err) {
+            errBox.textContent = err.message || 'Unable to verify .kinepool.json ledger snapshot.';
+            errBox.classList.remove('hidden');
+          }
+        });
+
+        // Sandbox Launch & Exit
+        document.getElementById('btn-launch-sandbox').addEventListener('click', async function () {
+          await window.KinepoolEngine.startSandboxSession();
+          renderDashboard();
+        });
+
+        document.getElementById('btn-exit-sandbox').addEventListener('click', function () {
+          window.KinepoolEngine.exitSandboxSession();
+          renderDashboard();
+        });
+
+        document.getElementById('btn-simulate-cycle').addEventListener('click', async function () {
+          await window.KinepoolEngine.advanceSandboxEpoch();
+          renderDashboard();
+        });
+
+        // Backup Vault
+        document.getElementById('btn-backup-vault').addEventListener('click', function () {
+          if (window.KinepoolEngine) {
+            window.KinepoolEngine.exportVaultSnapshot();
+          }
+        });
+
+        // Confirm Kine Service Redemption
+        document.getElementById('btn-confirm-redemption').addEventListener('click', async function () {
+          const fb = document.getElementById('checkout-feedback');
+          fb.classList.add('hidden');
+          try {
+            const mode = document.getElementById('checkout-mode').value;
+            const receipt = await window.KinepoolEngine.redeemPinaleafService({
+              skuCode: selectedSku.code,
+              serviceFeeInr: selectedSku.feeInr,
+              gstInr: selectedSku.gstInr,
+              govtInr: selectedSku.govtInr,
+              settlementMode: mode
+            });
+            fb.className = 'rounded-lg px-3 py-2 text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+            fb.textContent = 'Order Confirmed (' + receipt.orderId + ') • Paid ' +
+              receipt.bucketBUsed.toFixed(2) + ' K (Bucket B) + ' +
+              receipt.bucketAUsed.toFixed(2) + ' K (Bucket A). Statutory INR due: ₹' + receipt.inrDue.toFixed(2);
+            fb.classList.remove('hidden');
+            renderDashboard();
+          } catch (err) {
+            fb.className = 'rounded-lg px-3 py-2 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200';
+            fb.textContent = err.message || 'Insufficient Bucket A balance. Please redeem a Top-Up Voucher.';
+            fb.classList.remove('hidden');
+          }
+        });
+
+        // Top-Up Modal
+        const topupModal = document.getElementById('modal-topup');
+        document.getElementById('btn-open-topup-modal').addEventListener('click', function () {
+          topupModal.classList.remove('hidden');
+        });
+        ['btn-close-topup-modal', 'btn-cancel-topup'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function () {
+            topupModal.classList.add('hidden');
+          });
+        });
+        document.getElementById('btn-apply-topup').addEventListener('click', async function () {
+          const errBox = document.getElementById('topup-error-box');
+          errBox.classList.add('hidden');
+          try {
+            const code = document.getElementById('input-topup-voucher').value.trim();
+            await window.KinepoolEngine.redeemTopupOrUpgradeVoucher(code);
+            document.getElementById('input-topup-voucher').value = '';
+            topupModal.classList.add('hidden');
+            renderDashboard();
+          } catch (err) {
+            errBox.textContent = err.message || 'Invalid Top-Up / Upgrade Voucher.';
+            errBox.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('btn-lock-vault').addEventListener('click', function () {
+          window.KinepoolEngine.clearActiveSession();
+          renderDashboard();
+        });
+
+        renderDashboard();
+      });
+    })();
+  </script>
+</body>
+</html>
