@@ -1,564 +1,632 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asset Ledger & Explorer • Kinepool (KUTS Rev 8.2)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Kinepool Global Resource Ledger (GRL) | Asset Registration (THRINC000)</title>
   <style>
-    :root { --bg-void: #060913; --border-glow: rgba(56, 189, 248, 0.18); }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-void);
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 80%, rgba(16, 185, 129, 0.07), transparent 38%);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
     }
-    .font-mono-kuts { font-family: 'JetBrains Mono', monospace; }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-glow);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
     }
-    .glass-card-subtle {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
     }
-    @media print {
-      body * { visibility: hidden; }
-      #printable-certificate-area, #printable-certificate-area * { visibility: visible; }
-      #printable-certificate-area {
-        position: fixed; inset: 0; background: #ffffff !important; color: #0f172a !important;
-        padding: 32px; border: none !important; box-shadow: none !important;
-      }
-      .no-print { display: none !important; }
+    .nav-links a.active { border-color: var(--accent); color: var(--accent); }
+    .container { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem; }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .green { color: var(--accent); }
+    .gold { color: var(--gold); }
+    .blue { color: var(--blue); }
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .grid-layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.28rem; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .calc-preview {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.84rem;
+    }
+    .calc-preview div { display: flex; justify-content: space-between; margin-bottom: 0.25rem; }
+    .calc-preview div:last-child { margin-bottom: 0; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary { background: var(--accent); color: #042f2e; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      padding: 0.5rem;
+    }
+    .alert {
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 0.9rem;
+      display: none;
+    }
+    .alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; display: block; }
+    .alert.success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent); color: #6ee7b7; display: block; }
+    .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filters input, .filters select { flex: 1; min-width: 140px; }
+    .asset-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .asset-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem;
+    }
+    .asset-card.acquired { opacity: 0.78; border-color: var(--gold); }
+    .badge-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.grl { border-color: var(--accent); color: var(--accent); }
+    .badge.prop { border-color: var(--blue); color: var(--blue); }
+    .badge.gold { border-color: var(--gold); color: var(--gold); }
+    .asset-card h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+    .asset-meta { font-size: 0.79rem; color: var(--muted); margin-bottom: 0.45rem; }
+    .asset-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.55rem;
+      font-size: 0.78rem;
+    }
+    .action-link {
+      color: var(--text);
+      text-decoration: none;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 0.32rem 0.65rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+    .action-link:hover { border-color: var(--accent); color: var(--accent); }
+    .disclaimer {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<body>
 
-  <!-- Global Navigation Header (Identical across all 3 pages) -->
-  <header class="sticky top-0 z-40 border-b border-sky-400/15 bg-[#060913]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3 group" title="Return to Home Dashboard">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/25 to-emerald-500/20 border border-sky-400/30 flex items-center justify-center group-hover:border-sky-400 transition">
-          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition">KINEPOOL</span>
-            <span translate="no" class="font-mono-kuts text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">KUTS REV 8.2</span>
-          </div>
-          <p class="text-xs text-slate-400">
-            <span data-i18n="header.subtitle">Global Resource Ledger</span> •
-            <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span>
-          </p>
-        </div>
-      </a>
+<header>
+  <div class="brand">
+    <h1>Kinepool Global Resource Ledger (GRL)</h1>
+    <p>Cryptographic Asset Indexing & Valuation Engine • Origin Node: THRINC000 (Pinaleaf Advancements LLP)</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="asset-ledger.html" class="active">GRL Asset Ledger</a>
+    <a href="marketplace.html">Marketplace Ads</a>
+    <a href="property-classifieds.html">Property Classifieds</a>
+    <a href="master-bucket-admin.html">Master Bucket Admin</a>
+  </nav>
+</header>
 
-      <nav class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-        <a href="index.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.dashboard">
-          Dashboard & Wallet
-        </a>
-        <a href="asset-ledger.html" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium" data-i18n="nav.assetLedger">
-          Asset Ledger
-        </a>
-        <a href="node-directory.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.nodeDirectory">
-          Node & Minter
-        </a>
-      </nav>
-
-      <div class="flex items-center gap-2.5">
-        <select id="lang-selector" aria-label="Language" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-sky-400">
-          <option value="en">English (Official)</option>
-          <option value="ml">മലയാളം (Malayalam)</option>
-          <option value="hi">हिन्दी (Hindi)</option>
-          <option value="zh">中文 (Chinese)</option>
-          <option value="es">Español (Spanish)</option>
-          <option value="ar">العربية (Arabic)</option>
-          <option value="fr">Français (French)</option>
-          <option value="bn">বাংলা (Bengali)</option>
-          <option value="pt">Português (Portuguese)</option>
-          <option value="id">Bahasa Indonesia</option>
-          <option value="ur">اردو (Urdu)</option>
-          <option value="ru">Русский (Russian)</option>
-          <option value="de">Deutsch (German)</option>
-          <option value="ja">日本語 (Japanese)</option>
-          <option value="pcm">Nigerian Pidgin</option>
-        </select>
-
-        <button id="btn-backup-vault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-100 transition">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span data-i18n="header.backupVault">Backup Vault</span>
-        </button>
-      </div>
+<div class="container">
+  <!-- Live Wallet & Tier Quota Strip -->
+  <div class="status-strip">
+    <div class="stat-card">
+      <div class="label">Active Node & Tier</div>
+      <div class="val" id="uiNodeId">GUEST-NODE</div>
+      <div class="sub" id="uiTierQuota">Slots: 0 / 20 • Cap: 200 K</div>
     </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
-    <!-- Flat-Root Brand Hero Banner -->
-    <div class="glass-card rounded-2xl overflow-hidden border-sky-400/20">
-      <img src="pinaleaf-banner.png" alt="Pinaleaf Advancements LLP • Kinepool Global Resource Ledger"
-           onerror="this.parentElement.style.display='none'"
-           class="w-full h-auto aspect-[21/9] object-contain bg-[#060913]" />
+    <div class="stat-card">
+      <div class="label">Bucket A (Spendable Kine)</div>
+      <div class="val green" id="uiBucketA">0.00 K</div>
+      <div class="sub">RVE Registration Fee: 0.10 K (10 Flux)</div>
     </div>
-
-    <!-- No Active Session Warning -->
-    <div id="no-vault-alert" class="hidden glass-card rounded-2xl p-6 border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-base font-bold text-amber-300">No Active Subscriber Vault Loaded</h2>
-        <p class="text-xs text-slate-300 mt-1">Activate a Category 12 Voucher or launch Sandbox Mode on the Home Dashboard before minting assets.</p>
-      </div>
-      <a href="index.html" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs text-center">
-        Go to Home Dashboard →
-      </a>
+    <div class="stat-card">
+      <div class="label">Bucket B (Vested Portfolio Reserve)</div>
+      <div class="val gold" id="uiBucketB">0.00 K</div>
+      <div class="sub" id="uiCapRemaining">Remaining Tier Cap: 200.00 K</div>
     </div>
-
-    <!-- Asset Registration & Live Valuation Engine -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-5">
-        <div class="border-b border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 class="text-lg sm:text-xl font-bold text-white" data-i18n="asset.pageTitle">
-              Asset Registration & Hash-Chained Explorer
-            </h1>
-            <p class="text-xs text-slate-400 mt-0.5" data-i18n="asset.pageSub">
-              Register productive, digital, IP, and community assets across KUTS Categories 01–16 with automated depreciation & verification weighting.
-            </p>
-          </div>
-          <span translate="no" class="font-mono-kuts text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-            RVE FEE: 10 FLUX (0.10 K)
-          </span>
-        </div>
-
-        <form id="form-register-asset" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="asset-category" class="block text-xs font-medium text-slate-300 mb-1">KUTS Functional Category (01–16)</label>
-              <select id="asset-category" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
-            </div>
-            <div>
-              <label for="asset-title" class="block text-xs font-medium text-slate-300 mb-1">Asset Title / Description</label>
-              <input id="asset-title" type="text" required placeholder="e.g., Canon PIXMA G3730 Printer / Book Copyright"
-                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label for="asset-gross-inr" class="block text-xs font-medium text-slate-300 mb-1">Original / Gross Value (INR)</label>
-              <input id="asset-gross-inr" type="number" min="200" step="1" value="15000" required
-                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div>
-              <label for="asset-year" class="block text-xs font-medium text-slate-300 mb-1">Acquisition Year</label>
-              <input id="asset-year" type="number" min="1900" max="2026" value="2026" required
-                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div>
-              <label for="asset-condition" class="block text-xs font-medium text-slate-300 mb-1">Operational Condition</label>
-              <select id="asset-condition" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400">
-                <option value="NEW">NEW (1.00×)</option>
-                <option value="GOOD" selected>GOOD (0.85×)</option>
-                <option value="FAIR">FAIR (0.65×)</option>
-                <option value="AGED">AGED (0.45×)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="asset-verification" class="block text-xs font-medium text-slate-300 mb-1">Verification Tier & Haircut</label>
-              <select id="asset-verification" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400">
-                <option value="SELF-DECLARED">SELF-DECLARED (0.50× Weight)</option>
-                <option value="DOCUMENT-HASHED" selected>DOCUMENT-HASHED (0.85× Weight — Local SHA-256)</option>
-                <option value="RNO-ATTESTED">RNO-ATTESTED (1.00× Weight — District Hub Verified)</option>
-              </select>
-            </div>
-            <div>
-              <label for="asset-serial-ref" class="block text-xs font-medium text-slate-300 mb-1">Invoice / Serial / ISBN / Survey No.</label>
-              <input id="asset-serial-ref" type="text" required placeholder="e.g., INV-2026-441 or ISBN-978..."
-                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-sky-300 placeholder-slate-600 focus:outline-none focus:border-sky-400" />
-            </div>
-          </div>
-
-          <div>
-            <label for="asset-proof-file" class="block text-xs font-medium text-slate-300 mb-1">
-              Optional Supporting Document (Hashed Locally in Browser via SHA-256 — Never Uploaded to Any Server)
-            </label>
-            <input id="asset-proof-file" type="file"
-              class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-slate-800 file:text-sky-300" />
-            <p id="asset-doc-hash-preview" translate="no" class="font-mono-kuts text-[11px] text-slate-500 mt-1 truncate">
-              Document Digest: None selected
-            </p>
-          </div>
-
-          <div id="asset-form-feedback" class="hidden rounded-lg px-3.5 py-2.5 text-xs"></div>
-
-          <button type="submit" class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20">
-            Verify & Mint Asset-Backed Kine (Bucket B)
-          </button>
-        </form>
-      </div>
-
-      <!-- Live Valuation & Vesting Preview Panel -->
-      <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 border-emerald-400/20">
-        <div class="space-y-4">
-          <div class="border-b border-slate-800 pb-3">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400">Real-Time RVE Valuation Preview</span>
-            <h2 class="text-base font-bold text-white mt-0.5">Net Bucket B Kine Calculation</h2>
-          </div>
-
-          <div class="space-y-2 text-xs">
-            <div class="flex justify-between text-slate-300">
-              <span>Depreciation Class & Factor:</span>
-              <span id="prev-dep" translate="no" class="font-mono-kuts text-sky-300">DC-A (1.00×)</span>
-            </div>
-            <div class="flex justify-between text-slate-300">
-              <span>Condition × Verification Weight:</span>
-              <span id="prev-weights" translate="no" class="font-mono-kuts text-sky-300">0.85 × 0.85</span>
-            </div>
-            <div class="flex justify-between text-slate-300">
-              <span>Adjusted Net INR Value:</span>
-              <span id="prev-net-inr" translate="no" class="font-mono-kuts">₹10,837.50</span>
-            </div>
-            <div class="flex justify-between text-slate-400">
-              <span>Least Action Governance (1.5% PFS + 1.5% RSP):</span>
-              <span id="prev-gov-kine" translate="no" class="font-mono-kuts">-1.87 K</span>
-            </div>
-            <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
-              <span class="font-semibold text-white">Net Bucket B Minted:</span>
-              <span id="prev-net-kine" translate="no" class="font-mono-kuts text-2xl font-bold text-emerald-400">60.62 K</span>
-            </div>
-            <div class="flex justify-between text-[11px] text-amber-300">
-              <span>First 39-Day Unlock (2.5%):</span>
-              <span id="prev-first-tranche" translate="no" class="font-mono-kuts">+1.52 K</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-[11px] text-slate-400 space-y-1">
-          <p>• <strong class="text-slate-200">RVE Fee:</strong> 10 Flux (0.10 K) deducted from Bucket A.</p>
-          <p>• <strong class="text-slate-200">Smooth Unlock:</strong> 2.5% every 39 days (100% unlocked at Day 1,546).</p>
-          <p>• <strong class="text-slate-200">Early Removal:</strong> Retains already-vested tranches and retires unvested balance.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Registered Assets & Printable Certificate Table -->
-    <section class="glass-card rounded-2xl p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-base sm:text-lg font-bold text-white">Registered Assets & Verification Certificates</h2>
-        <span id="asset-summary-badge" translate="no" class="font-mono-kuts text-xs text-sky-300">0 Active Assets</span>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400">
-              <th class="py-2.5 px-3">KUTS Asset ID</th>
-              <th class="py-2.5 px-3">Category & Title</th>
-              <th class="py-2.5 px-3">Tier</th>
-              <th class="py-2.5 px-3">Net Minted (Bucket B)</th>
-              <th class="py-2.5 px-3">Unlocked (2.5%/39d)</th>
-              <th class="py-2.5 px-3">Status</th>
-              <th class="py-2.5 px-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="assets-tbody" class="divide-y divide-slate-800/70 text-slate-200">
-            <tr>
-              <td colspan="7" class="py-6 text-center text-slate-500">No assets registered in this vault yet.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Complete Hash-Chained Ledger Explorer -->
-    <section class="glass-card rounded-2xl p-6 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Immutable SHA-256 Hash-Chained Block Explorer</h2>
-          <p class="text-xs text-slate-400">Every subscription, top-up, asset registration, and Pinaleaf Kine order is cryptographically chained.</p>
-        </div>
-        <input id="block-search-input" type="search" placeholder="Filter blocks by hash, type, or detail..."
-          class="w-full sm:w-72 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400">
-              <th class="py-2.5 px-3">Block</th>
-              <th class="py-2.5 px-3">KUTS Timestamp</th>
-              <th class="py-2.5 px-3">Event Type</th>
-              <th class="py-2.5 px-3">Summary</th>
-              <th class="py-2.5 px-3">Delta</th>
-              <th class="py-2.5 px-3">Block SHA-256 Hash</th>
-            </tr>
-          </thead>
-          <tbody id="explorer-blocks-tbody" class="divide-y divide-slate-800/70 font-mono-kuts text-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Printable Asset Certificate Modal -->
-  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="printable-certificate-area" class="glass-card rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-5 border-sky-400/40">
-      <div class="flex items-start justify-between border-b border-slate-700 pb-4">
-        <div>
-          <span class="text-xs font-bold tracking-widest uppercase text-sky-400">Kinepool Global Resource Ledger • KUTS Rev 8.2</span>
-          <h3 class="text-xl font-bold mt-1">Certificate of Asset Registration & Kine Allocation</h3>
-          <p class="text-xs opacity-75 mt-0.5">Issued by Pinaleaf Advancements LLP • Master Origin Node THRINC000 (Thrissur, India)</p>
-        </div>
-        <button id="btn-close-cert" type="button" class="no-print text-slate-400 hover:text-white text-xl">&times;</button>
-      </div>
-
-      <div id="certificate-body" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-
-      <div class="rounded-lg bg-slate-900/70 border border-slate-700 p-3 text-[11px] opacity-85">
-        This certificate attests that the above resource was recorded in the subscriber's closed-loop Kinepool vault under KUTS Revision 8.2. Asset-Backed Kine (Bucket B) unlocks at 2.5% per 39-day Expanse-Epoch (100% over 1,546 days) and is redeemable strictly for Pinaleaf Advancements LLP services.
-      </div>
-
-      <div class="no-print flex justify-end gap-3 pt-2">
-        <button id="btn-close-cert-footer" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold">
-          Print / Save PDF Certificate
-        </button>
-      </div>
+    <div class="stat-card">
+      <div class="label">Active Indian Tariff Rate</div>
+      <div class="val" id="uiFyRate">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 mt-12 py-6 px-4 text-center text-xs text-slate-400 space-y-1">
-    <p><strong class="text-slate-200">Pinaleaf Advancements LLP</strong> • Master Origin Node <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span> (Kanimangalam, Thrissur, Kerala 680027)</p>
-    <p translate="no" class="font-mono-kuts text-[11px] text-slate-500">+91 62385 12583 • pinaleaf@outlook.com • Zero-DB Static & IPFS Hash-Chained Ledger (KUTS Rev 8.2)</p>
-  </footer>
+  <div class="grid-layout">
+    <!-- Left Column: Register Asset into GRL -->
+    <div class="panel">
+      <h2>
+        <span>Register Asset in GRL</span>
+        <span class="badge grl">0.10 K RVE → MB-01</span>
+      </h2>
+      <div id="formAlert" class="alert"></div>
 
-  <script src="kinepool-i18n.js"></script>
-  <script src="kinepool-engine.js"></script>
-  <script>
-    (function () {
-      'use strict';
-      let currentDocHash = null;
+      <form id="grlForm">
+        <div class="form-group">
+          <label for="assetCategory">1. Asset Class (Routes to Marketplace or Property Directory)</label>
+          <select id="assetCategory" required>
+            <option value="Machinery & Office Equipment">Machinery & Office Equipment (Movable)</option>
+            <option value="Electronics & IT Hardware">Electronics & IT Hardware (Movable)</option>
+            <option value="Commercial Goods & Inventory">Commercial Goods & Inventory (Movable)</option>
+            <option value="Vehicles & Transport">Vehicles & Transport (Movable)</option>
+            <option value="Digital IP / Books / Software">Digital IP / Books / Software (Movable)</option>
+            <option value="Immovable Property">Immovable Property (Land / Building / Flat)</option>
+          </select>
+        </div>
 
-      function populateCategories() {
-        const sel = document.getElementById('asset-category');
-        const cats = window.KinepoolEngine.CATEGORIES;
-        sel.innerHTML = Object.keys(cats).sort().map(function (code) {
-          const c = cats[code];
-          return '<option value="' + code + '">' + code + ' — ' + c.name + ' (' + c.depClass + ': ' + (c.annualDep * 100).toFixed(0) + '%/yr)</option>';
-        }).join('');
-      }
+        <div class="form-group">
+          <label for="assetName">2. Asset Title / Model / Property Name</label>
+          <input type="text" id="assetName" placeholder="e.g., Toshiba e-STUDIO 2523AD Photocopier or 10 Cent Plot" maxlength="100" required />
+        </div>
 
-      function updateValuationPreview() {
-        try {
-          const state = window.KinepoolEngine.getActiveState();
-          const val = window.KinepoolEngine.calculateAssetValuation({
-            categoryCode: document.getElementById('asset-category').value,
-            grossInr: document.getElementById('asset-gross-inr').value,
-            purchaseYear: document.getElementById('asset-year').value,
-            condition: document.getElementById('asset-condition').value,
-            verificationTier: document.getElementById('asset-verification').value,
-            fxFloorRate: state ? state.fxFloorRate : 173.40
-          });
-          document.getElementById('prev-dep').textContent = val.depClass + ' (' + val.depFactor.toFixed(2) + '×)';
-          document.getElementById('prev-weights').textContent = val.condFactor.toFixed(2) + ' × ' + val.verifWeight.toFixed(2);
-          document.getElementById('prev-net-inr').textContent = '₹' + val.netInr.toFixed(2);
-          document.getElementById('prev-gov-kine').textContent = '-' + val.governanceSplitKine.toFixed(2) + ' K';
-          document.getElementById('prev-net-kine').textContent = val.netKineMinted.toFixed(2) + ' K';
-          document.getElementById('prev-first-tranche').textContent = '+' + (val.netKineMinted * 0.025).toFixed(2) + ' K';
-        } catch (e) {
-          document.getElementById('prev-net-kine').textContent = 'Min 1.00 K';
-        }
-      }
+        <div class="form-row">
+          <div class="form-group">
+            <label for="serialOrSurvey">3. Serial No. / Invoice Ref / Survey No.</label>
+            <input type="text" id="serialOrSurvey" placeholder="e.g., SN-TSH-88412 or Sy. No. 214/2" required />
+          </div>
+          <div class="form-group">
+            <label for="assetLocation">4. Physical Location (District / State)</label>
+            <input type="text" id="assetLocation" placeholder="e.g., Kanimangalam, Thrissur, Kerala" required />
+          </div>
+        </div>
 
-      function openCertificate(asset, state) {
-        const body = document.getElementById('certificate-body');
-        body.innerHTML = [
-          ['Subscriber / Entity', state.holderName],
-          ['12-Digit Node Index', state.nodeIndex],
-          ['KUTS Asset Identifier', asset.kutsAssetId],
-          ['Functional Category', asset.categoryCode + ' • ' + asset.categoryName],
-          ['Asset Title', asset.title],
-          ['Reference / Serial', asset.serialOrDocRef],
-          ['Verification Tier', asset.verificationTier],
-          ['Adjusted Valuation (INR)', '₹' + asset.netInr.toFixed(2)],
-          ['Net Bucket B Minted', asset.netKineMinted.toFixed(2) + ' K'],
-          ['Document / Asset Digest', (asset.fingerprint || '').slice(0, 24) + '…']
-        ].map(function (pair) {
-          return '<div class="p-2.5 rounded border border-slate-700/60">' +
-            '<div class="text-[10px] uppercase opacity-70">' + pair[0] + '</div>' +
-            '<div class="font-mono-kuts font-semibold mt-0.5 break-all">' + pair[1] + '</div>' +
-            '</div>';
-        }).join('');
-        document.getElementById('modal-certificate').classList.remove('hidden');
-      }
+        <div class="form-group">
+          <label for="verifiedValueInr">5. Verified Asset Valuation (INR)</label>
+          <input type="number" id="verifiedValueInr" min="17" step="1" placeholder="e.g., 17000" oninput="updateValuationPreview()" required />
+        </div>
 
-      function renderPage() {
-        const state = window.KinepoolEngine.getActiveState();
-        const alertBox = document.getElementById('no-vault-alert');
-        if (!state) {
-          alertBox.classList.remove('hidden');
-          return;
-        }
-        alertBox.classList.add('hidden');
+        <div class="form-group">
+          <label for="assetProvenance">6. Provenance / Ownership Proof Summary</label>
+          <textarea id="assetProvenance" rows="2" placeholder="Purchase invoice date, condition grade, or SRO document details."></textarea>
+        </div>
 
-        const activeAssets = (state.assets || []).filter(a => a.status === 'ACTIVE');
-        document.getElementById('asset-summary-badge').textContent =
-          activeAssets.length + ' / ' + state.maxAssets + ' Active Assets (' + state.portfolioUsedKine.toFixed(2) + ' / ' + state.portfolioCapKine.toFixed(2) + ' K)';
+        <div class="calc-preview">
+          <div>
+            <span style="color:var(--muted);">RVE Registration Fee (Bucket A → MB-01):</span>
+            <strong class="green">0.10 K (10 Flux)</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted);">Calculated Bucket B Valuation Credit:</span>
+            <strong class="gold" id="previewKine">0.00 K (0 Flux)</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted);">Eligible Advertising Module:</span>
+            <strong class="blue" id="previewTargetDir">marketplace.html</strong>
+          </div>
+        </div>
 
-        const tbody = document.getElementById('assets-tbody');
-        if (!state.assets || state.assets.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">No assets registered in this vault yet.</td></tr>';
-        } else {
-          tbody.innerHTML = state.assets.slice().reverse().map(function (asset) {
-            const isActive = asset.status === 'ACTIVE';
-            return '<tr class="hover:bg-slate-900/50">' +
-              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-sky-300 text-[11px]">' + asset.kutsAssetId.slice(0, 26) + '…</td>' +
-              '<td class="py-2.5 px-3"><div class="font-semibold text-white">' + asset.title + '</div><div class="text-[11px] text-slate-400">[' + asset.categoryCode + '] ' + asset.serialOrDocRef + '</div></td>' +
-              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-[11px]">' + asset.verificationTier + '</td>' +
-              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-emerald-400">' + asset.netKineMinted.toFixed(2) + ' K</td>' +
-              '<td translate="no" class="py-2.5 px-3 font-mono-kuts text-sky-300">' + (asset.unlockedKine || 0).toFixed(2) + ' K</td>' +
-              '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ' + (isActive ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700 text-slate-400') + '">' + asset.status + '</span></td>' +
-              '<td class="py-2.5 px-3 text-right space-x-2">' +
-                '<button type="button" data-cert-id="' + asset.kutsAssetId + '" class="btn-cert text-xs text-sky-400 hover:underline">Certificate</button>' +
-                (isActive ? '<button type="button" data-dereg-id="' + asset.kutsAssetId + '" class="btn-dereg text-xs text-rose-400 hover:underline">Remove</button>' : '') +
-              '</td>' +
-              '</tr>';
-          }).join('');
+        <button type="submit" class="btn btn-primary">Deduct 0.10 K from Bucket A & Mint GRL Asset</button>
+        <button type="button" class="btn btn-secondary" onclick="seedDemoSubscriber()">Load Demo Subscriber Vault (For Testing)</button>
+      </form>
+    </div>
 
-          tbody.querySelectorAll('.btn-cert').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const a = state.assets.find(x => x.kutsAssetId === btn.dataset.certId);
-              if (a) openCertificate(a, state);
-            });
-          });
-          tbody.querySelectorAll('.btn-dereg').forEach(function (btn) {
-            btn.addEventListener('click', async function () {
-              if (!confirm('De-register this asset? Vested Kine remains yours; unvested Kine is retired.')) return;
-              await window.KinepoolEngine.deregisterAsset(btn.dataset.deregId);
-              renderPage();
-            });
-          });
-        }
+    <!-- Right Column: Subscriber's Registered GRL Vault -->
+    <div class="panel">
+      <h2>
+        <span>Registered GRL Asset Vault</span>
+        <span class="badge" id="vaultCountBadge">0 Assets</span>
+      </h2>
 
-        renderBlockExplorer(state);
-      }
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Search GRL ID, asset name, serial/survey..." oninput="renderAssets()" />
+        <select id="classFilter" onchange="renderAssets()">
+          <option value="ALL">All Asset Classes</option>
+          <option value="MOVABLE">Movable & Digital Assets</option>
+          <option value="Immovable Property">Immovable Property</option>
+          <option value="ACQUIRED_BY_PINALEAF">Acquired by THRINC000</option>
+        </select>
+      </div>
 
-      function renderBlockExplorer(state) {
-        const q = (document.getElementById('block-search-input').value || '').trim().toLowerCase();
-        const blocks = (state.blocks || []).slice().reverse().filter(function (b) {
-          if (!q) return true;
-          return (b.hash + ' ' + b.type + ' ' + b.summary + ' ' + b.kutsTs).toLowerCase().includes(q);
-        });
-        const expBody = document.getElementById('explorer-blocks-tbody');
-        expBody.innerHTML = blocks.map(function (b) {
-          return '<tr class="hover:bg-slate-900/50">' +
-            '<td class="py-2.5 px-3 text-sky-300">#' + b.index + '</td>' +
-            '<td class="py-2.5 px-3 text-[11px] text-slate-400">' + b.kutsTs + '</td>' +
-            '<td class="py-2.5 px-3">' + b.type + '</td>' +
-            '<td class="py-2.5 px-3 font-sans text-slate-300">' + b.summary + '</td>' +
-            '<td class="py-2.5 px-3 text-emerald-400">' + b.deltaDisplay + '</td>' +
-            '<td class="py-2.5 px-3 text-slate-500 text-[11px]">' + b.hash.slice(0, 20) + '…</td>' +
-            '</tr>';
-        }).join('');
-      }
+      <div id="assetList" class="asset-list"></div>
+    </div>
+  </div>
 
-      document.addEventListener('DOMContentLoaded', function () {
-        const langSelect = document.getElementById('lang-selector');
-        const savedLang = localStorage.getItem('kinepool_lang') || 'en';
-        langSelect.value = savedLang;
-        if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(savedLang);
-        langSelect.addEventListener('change', function (e) {
-          localStorage.setItem('kinepool_lang', e.target.value);
-          if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(e.target.value);
-        });
+  <div class="disclaimer">
+    <strong>GRL Governance & Compliance Notice (THRINC000):</strong> Each GRL entry consumes 0.10 K (10 Flux) from Bucket A (credited to Pinaleaf Master Bucket MB-01) and credits the verified Kine valuation into Bucket B up to your subscription tier ceiling (`SUB-01` 200 K up to `SUB-05` 13,000 K). Bucket B units cannot be spent directly; they unlock at 30% of fresh Category 12 Bucket A top-ups or transfer to Pinaleaf Master Bucket MB-02 if Pinaleaf acquires the asset. GRL indexing does not replace statutory registration under the Indian Registration Act, 1908.
+  </div>
+</div>
 
-        document.getElementById('btn-backup-vault').addEventListener('click', function () {
-          window.KinepoolEngine.exportVaultSnapshot();
-        });
+<script>
+  // === CONFIGURATION & MASTER CONSTANTS ===
+  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script URL
+  const MASTER_NODE_ID = "THRINC000";
+  const RVE_FEE_KINE = 0.10; // 10 Flux per asset registration
 
-        populateCategories();
-        ['asset-category', 'asset-gross-inr', 'asset-year', 'asset-condition', 'asset-verification'].forEach(function (id) {
-          document.getElementById(id).addEventListener('input', updateValuationPreview);
-          document.getElementById(id).addEventListener('change', updateValuationPreview);
-        });
-        updateValuationPreview();
+  const STORAGE_KEYS = {
+    PROFILE: "kinepool_user_profile",
+    ASSETS: "kinepool_grl_assets",
+    MASTER_LOG: "kinepool_master_bucket_log"
+  };
 
-        document.getElementById('asset-proof-file').addEventListener('change', async function (e) {
-          const file = e.target.files[0];
-          if (!file) {
-            currentDocHash = null;
-            document.getElementById('asset-doc-hash-preview').textContent = 'Document Digest: None selected';
-            return;
-          }
-          const buf = await file.arrayBuffer();
-          const bytes = new Uint8Array(buf);
-          let binary = '';
-          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-          currentDocHash = await window.KinepoolEngine.sha256Hex(file.name + ':' + file.size + ':' + binary.slice(0, 4096));
-          document.getElementById('asset-doc-hash-preview').textContent = 'Document SHA-256: ' + currentDocHash;
-          document.getElementById('asset-verification').value = 'DOCUMENT-HASHED';
-          updateValuationPreview();
-        });
+  // === SUBSCRIPTION TIER CAPS (SUB-01 TO SUB-05) ===
+  const TIER_CAPS = {
+    "SUB-01": { maxSlots: 20, maxBucketBKine: 200 },
+    "SUB-02": { maxSlots: 100, maxBucketBKine: 1000 },
+    "SUB-03": { maxSlots: 250, maxBucketBKine: 2500 },
+    "SUB-04": { maxSlots: 600, maxBucketBKine: 6000 },
+    "SUB-05": { maxSlots: 1300, maxBucketBKine: 13000 }
+  };
 
-        document.getElementById('form-register-asset').addEventListener('submit', async function (e) {
-          e.preventDefault();
-          const fb = document.getElementById('asset-form-feedback');
-          fb.classList.add('hidden');
-          try {
-            const rec = await window.KinepoolEngine.registerAsset({
-              categoryCode: document.getElementById('asset-category').value,
-              title: document.getElementById('asset-title').value,
-              grossInr: document.getElementById('asset-gross-inr').value,
-              purchaseYear: document.getElementById('asset-year').value,
-              condition: document.getElementById('asset-condition').value,
-              verificationTier: document.getElementById('asset-verification').value,
-              serialOrDocRef: document.getElementById('asset-serial-ref').value,
-              documentHash: currentDocHash
-            });
-            fb.className = 'rounded-lg px-3.5 py-2.5 text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
-            fb.textContent = 'Minted ' + rec.netKineMinted.toFixed(2) + ' K into Bucket B (ID: ' + rec.kutsAssetId + ').';
-            fb.classList.remove('hidden');
-            document.getElementById('asset-title').value = '';
-            document.getElementById('asset-serial-ref').value = '';
-            renderPage();
-          } catch (err) {
-            fb.className = 'rounded-lg px-3.5 py-2.5 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200';
-            fb.textContent = err.message;
-            fb.classList.remove('hidden');
-          }
-        });
+  // === FY 2026-27 (INR 170 + 6% ANNUAL ESCALATION) ===
+  function getCurrentKineRateINR(dateObj = new Date()) {
+    const BASE_RATE = 170.00;
+    const ANNUAL_ESCALATION = 0.06;
+    const BASE_FY_START = 2026;
+    const year = dateObj.getUTCFullYear();
+    const month = dateObj.getUTCMonth();
+    const currentFYStart = month >= 3 ? year : year - 1;
+    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
+    const rateINR = +(BASE_RATE * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY)).toFixed(2);
+    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
+    return { fyLabel, rateINR };
+  }
 
-        document.getElementById('block-search-input').addEventListener('input', function () {
-          const state = window.KinepoolEngine.getActiveState();
-          if (state) renderBlockExplorer(state);
-        });
+  async function sha256Hex(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
 
-        ['btn-close-cert', 'btn-close-cert-footer'].forEach(function (id) {
-          document.getElementById(id).addEventListener('click', function () {
-            document.getElementById('modal-certificate').classList.add('hidden');
-          });
-        });
+  function getProfile() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+  }
 
-        renderPage();
-      });
-    })();
-  </script>
+  function saveProfile(profile) {
+    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+  }
+
+  function getGrlAssets() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
+  }
+
+  function showAlert(type, msg) {
+    const box = document.getElementById("formAlert");
+    box.className = `alert ${type}`;
+    box.textContent = msg;
+  }
+
+  function updateValuationPreview() {
+    const { rateINR } = getCurrentKineRateINR();
+    const inrVal = Number(document.getElementById("verifiedValueInr").value) || 0;
+    const kineVal = +(inrVal / rateINR).toFixed(2);
+    const fluxVal = Math.round(kineVal * 100);
+    document.getElementById("previewKine").textContent = `${kineVal.toFixed(2)} K (${fluxVal.toLocaleString("en-IN")} Flux)`;
+
+    const cat = document.getElementById("assetCategory").value;
+    document.getElementById("previewTargetDir").textContent =
+      cat === "Immovable Property" ? "property-classifieds.html" : "marketplace.html";
+  }
+
+  document.getElementById("assetCategory").addEventListener("change", updateValuationPreview);
+
+  function refreshUI() {
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+
+    const profile = getProfile();
+    const assets = getGrlAssets();
+    const activeCount = assets.filter(a => a.status !== "ACQUIRED_BY_PINALEAF").length;
+
+    if (profile) {
+      const capSpec = TIER_CAPS[profile.tier] || TIER_CAPS["SUB-01"];
+      const remainingCap = Math.max(0, +(capSpec.maxBucketBKine - profile.bucketB).toFixed(2));
+      document.getElementById("uiNodeId").textContent = `${profile.nodeIndex} (${profile.tier})`;
+      document.getElementById("uiTierQuota").textContent = `Slots: ${activeCount} / ${capSpec.maxSlots} • Cap: ${capSpec.maxBucketBKine.toLocaleString("en-IN")} K`;
+      document.getElementById("uiBucketA").textContent = `${profile.bucketA.toFixed(2)} K`;
+      document.getElementById("uiBucketB").textContent = `${profile.bucketB.toFixed(2)} K`;
+      document.getElementById("uiCapRemaining").textContent = `Remaining Tier Cap: ${remainingCap.toFixed(2)} K`;
+    }
+
+    document.getElementById("vaultCountBadge").textContent = `${assets.length} Total (${activeCount} Active)`;
+    updateValuationPreview();
+    renderAssets();
+  }
+
+  // === REGISTER ASSET IN GRL (0.10 K BUCKET A -> MB-01, VALUATION -> BUCKET B) ===
+  document.getElementById("grlForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const profile = getProfile();
+    if (!profile) {
+      showAlert("error", "No active subscriber vault found. Activate a subscription or click 'Load Demo Subscriber Vault' to test.");
+      return;
+    }
+
+    const capSpec = TIER_CAPS[profile.tier] || TIER_CAPS["SUB-01"];
+    const assets = getGrlAssets();
+    const activeCount = assets.filter(a => a.status !== "ACQUIRED_BY_PINALEAF").length;
+
+    if (activeCount >= capSpec.maxSlots) {
+      showAlert("error", `Slot Limit Reached: ${profile.tier} permits a maximum of ${capSpec.maxSlots} active assets per 386.6-day cycle.`);
+      return;
+    }
+
+    if (profile.bucketA < RVE_FEE_KINE) {
+      showAlert("error", `Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). RVE registration requires 0.10 K (10 Flux) from Bucket A.`);
+      return;
+    }
+
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const verifiedValueInr = Number(document.getElementById("verifiedValueInr").value);
+    const requestedKine = +(verifiedValueInr / rateINR).toFixed(2);
+    const remainingCap = +(capSpec.maxBucketBKine - profile.bucketB).toFixed(2);
+
+    if (requestedKine <= 0) {
+      showAlert("error", "Verified INR valuation must yield at least 0.01 K (1 Flux).");
+      return;
+    }
+    if (requestedKine > remainingCap) {
+      showAlert("error", `Portfolio Cap Exceeded: Asset equals ${requestedKine.toFixed(2)} K, but your ${profile.tier} remaining Bucket B cap is ${remainingCap.toFixed(2)} K.`);
+      return;
+    }
+
+    const category = document.getElementById("assetCategory").value;
+    const assetName = document.getElementById("assetName").value.trim();
+    const serialOrSurvey = document.getElementById("serialOrSurvey").value.trim();
+    const location = document.getElementById("assetLocation").value.trim();
+    const provenance = document.getElementById("assetProvenance").value.trim();
+    const now = new Date();
+
+    // Generate deterministic SHA-256 fingerprint & KUTS12 Asset ID
+    const fingerprint = await sha256Hex(`${profile.nodeIndex}|${category}|${serialOrSurvey}|${verifiedValueInr}|${now.toISOString()}`);
+    const prefix = category === "Immovable Property" ? "KUTS12-PROP" : "KUTS12-AST";
+    const assetId = `${prefix}-${fingerprint.slice(0, 6).toUpperCase()}`;
+
+    // 1. Update Subscriber Bucket A (-0.10 K) and Bucket B (+requestedKine)
+    profile.bucketA = +(profile.bucketA - RVE_FEE_KINE).toFixed(2);
+    profile.bucketB = +(profile.bucketB + requestedKine).toFixed(2);
+    saveProfile(profile);
+
+    // 2. Append Asset Record
+    const newAsset = {
+      assetId,
+      ownerNodeIndex: profile.nodeIndex,
+      category,
+      name: assetName,
+      serialOrSurvey,
+      location,
+      provenance,
+      verifiedValueInr,
+      allocatedKine: requestedKine,
+      remainingBucketBKine: requestedKine,
+      rveFeePaidKine: RVE_FEE_KINE,
+      fyLabel,
+      fyRateINR: rateINR,
+      status: "ACTIVE",
+      registeredAtUTC: now.toISOString(),
+      assetSha256: fingerprint
+    };
+    assets.unshift(newAsset);
+    localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+
+    // 3. Log 0.10 K RVE Inflow into Pinaleaf Master Bucket MB-01
+    const masterLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
+    const prevHash = masterLog.length ? masterLog[masterLog.length - 1].txHash : "0".repeat(64);
+    const txHash = await sha256Hex(JSON.stringify({
+      timestampUTC: now.toISOString(),
+      masterNode: MASTER_NODE_ID,
+      subAccount: "MB-01",
+      direction: "INFLOW",
+      eventType: "RVE_FEE",
+      counterpartyNode: profile.nodeIndex,
+      referenceId: assetId,
+      kineAmount: RVE_FEE_KINE,
+      fyLabel,
+      rateINR,
+      prevHash
+    }));
+
+    const mb01Entry = {
+      timestampUTC: now.toISOString(),
+      masterNode: MASTER_NODE_ID,
+      subAccount: "MB-01",
+      direction: "INFLOW",
+      eventType: "RVE_FEE",
+      counterpartyNode: profile.nodeIndex,
+      referenceId: assetId,
+      kineAmount: RVE_FEE_KINE,
+      fyLabel,
+      fyRateINR: rateINR,
+      prevHash,
+      txHash
+    };
+    masterLog.push(mb01Entry);
+    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(masterLog));
+
+    // 4. Relay to Google Sheets Kinepool_Master_Ledger
+    if (GAS_RELAY_URL.startsWith("https://")) {
+      fetch(GAS_RELAY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "GRL_ASSET_REGISTERED", asset: newAsset, masterBucketEntry: mb01Entry })
+      }).catch(() => {});
+    }
+
+    e.target.reset();
+    showAlert("success", `Minted ${assetId}! Deducted 0.10 K from Bucket A → MB-01, and credited +${requestedKine.toFixed(2)} K to Bucket B.`);
+    refreshUI();
+  });
+
+  // === RENDER REGISTERED ASSETS ===
+  function renderAssets() {
+    const list = document.getElementById("assetList");
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const filter = document.getElementById("classFilter").value;
+
+    const assets = getGrlAssets().filter(a => {
+      if (filter === "MOVABLE" && (a.category === "Immovable Property" || a.status === "ACQUIRED_BY_PINALEAF")) return false;
+      if (filter === "Immovable Property" && a.category !== "Immovable Property") return false;
+      if (filter === "ACQUIRED_BY_PINALEAF" && a.status !== "ACQUIRED_BY_PINALEAF") return false;
+      if (query && !(`${a.assetId} ${a.name} ${a.serialOrSurvey} ${a.location}`.toLowerCase().includes(query))) return false;
+      return true;
+    });
+
+    if (!assets.length) {
+      list.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">No GRL assets match your current filter. Register an asset on the left to mint a KUTS12 GRL ID.</p>`;
+      return;
+    }
+
+    list.innerHTML = assets.map(a => {
+      const isProp = a.category === "Immovable Property";
+      const isAcquired = a.status === "ACQUIRED_BY_PINALEAF";
+      const targetPage = isProp ? "property-classifieds.html" : "marketplace.html";
+      const targetLabel = isProp ? "Advertise in Property Classifieds →" : "Advertise in Marketplace →";
+
+      return `
+        <div class="asset-card ${isAcquired ? "acquired" : ""}">
+          <div class="badge-row">
+            <span class="badge grl">${a.assetId}</span>
+            <span class="badge ${isProp ? "prop" : ""}">${escapeHtml(a.category)}</span>
+            <span class="badge gold">Bucket B Value: ${Number(a.allocatedKine).toFixed(2)} K</span>
+            ${isAcquired ? `<span class="badge gold">ACQUIRED BY THRINC000</span>` : ""}
+          </div>
+          <h3>${escapeHtml(a.name)}</h3>
+          <div class="asset-meta">
+            Ref: ${escapeHtml(a.serialOrSurvey)} • 📍 ${escapeHtml(a.location)} • Verified INR: ₹${Number(a.verifiedValueInr).toLocaleString("en-IN")}
+          </div>
+          ${a.provenance ? `<p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.55rem;">${escapeHtml(a.provenance)}</p>` : ""}
+          <div class="asset-footer">
+            <span style="color:var(--muted);" title="${a.assetSha256}">SHA-256: ${a.assetSha256.slice(0, 14)}...</span>
+            ${isAcquired
+              ? `<span style="color:var(--gold); font-weight:600;">Owned by Pinaleaf (THRINC000)</span>`
+              : `<a class="action-link" href="${targetPage}">${targetLabel}</a>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function seedDemoSubscriber() {
+    saveProfile({
+      nodeIndex: "IND32THR0042",
+      subscriberName: "Thrissur Digital Hub",
+      tier: "SUB-02",
+      bucketA: 20.00,
+      bucketB: 0.00
+    });
+    showAlert("success", "Demo SUB-02 vault loaded (Bucket A: 20.00 K, Bucket B: 0.00 K / 1,000 K cap).");
+    refreshUI();
+  }
+
+  refreshUI();
+</script>
 </body>
 </html>

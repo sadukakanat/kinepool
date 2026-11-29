@@ -1,845 +1,521 @@
+/**
+ * Kinepool Zero-DB Shared Core Engine (kinepool-engine.js)
+ * Master Origin Node: THRINC000 (Pinaleaf Advancements LLP, Kanimangalam, Thrissur, Kerala)
+ * Architecture: Static Client Vaults (localStorage) + SHA-256 Hash-Chained Master Bucket + Google Sheets Relay
+ */
 (function (global) {
-  'use strict';
+  "use strict";
 
-  const STORAGE_KEY = 'kinepool_vault_v82';
-  const SANDBOX_KEY = 'kinepool_sandbox_v82';
-  const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx1pnquUKj6qvvCooXgx-Ys_qt7XFpHixdSvfz1OHX_xOAfzRSRbmF7YFnYCHz5r3Tx/exec';
+  const MASTER_NODE_ID = "THRINC000";
+  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script Web App URL
 
-  function syncToGoogleSheet(tab, row) {
-    if (!SHEETS_WEBHOOK_URL) return;
-    try {
-      fetch(SHEETS_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ tab: tab, row: row })
-      });
-    } catch (e) {
-      // Silent non-blocking fallback for offline / local Kubo IPFS operation
-    }
+  const STORAGE_KEYS = {
+    PROFILE: "kinepool_user_profile",
+    ASSETS: "kinepool_grl_assets",
+    MARKET_ADS: "kinepool_marketplace_ads",
+    PROP_ADS: "kinepool_property_ads",
+    MASTER_LOG: "kinepool_master_bucket_log",
+    MESSAGES: "kinepool_node_messages",
+    ECDSA_KEYS: "kinepool_thrinc000_ecdsa_jwk"
+  };
+
+  // === ECONOMIC & CYCLE CONSTANTS ===
+  const BASE_KINE_USD = 2.00;
+  const BASE_RATE_INR = 170.00;       // FY 2026-27 Base Peg
+  const ANNUAL_ESCALATION = 0.06;     // 6% Annual Tariff Revision (April 1)
+  const BASE_FY_START = 2026;
+  const RVE_FEE_KINE = 0.10;          // 10 Flux per GRL asset registration
+  const TOPUP_MATCH_RATIO = 0.30;     // 30% instant Bucket B unlock on Category 12 top-ups
+  const CYCLE_REWARD_RATIO = 0.02;    // 2% of Bucket A closing balance per 39-day cycle
+  const CYCLE_DAYS = 39;
+  const SUBSCRIPTION_YEAR_DAYS = 386.6;
+
+  // === SUBSCRIPTION TIERS (SUB-01 TO SUB-05) ===
+  const TIER_SPECS = {
+    "SUB-01": { code: "SUB-01", label: "Basic Individual", maxSlots: 20, maxBucketBKine: 200, rveFeeKine: 0.10 },
+    "SUB-02": { code: "SUB-02", label: "Individual Pro / Micro-Merchant", maxSlots: 100, maxBucketBKine: 1000, rveFeeKine: 0.10 },
+    "SUB-03": { code: "SUB-03", label: "Small Enterprise / MSME", maxSlots: 250, maxBucketBKine: 2500, rveFeeKine: 0.10 },
+    "SUB-04": { code: "SUB-04", label: "Growth Enterprise / Institution", maxSlots: 600, maxBucketBKine: 6000, rveFeeKine: 0.10 },
+    "SUB-05": { code: "SUB-05", label: "Corporate / Regional Anchor", maxSlots: 1300, maxBucketBKine: 13000, rveFeeKine: 0.10 }
+  };
+
+  // === ADVERTISEMENT & SERVICE TARIFFS (BUCKET A ONLY -> MB-01) ===
+  const SERVICE_TARIFFS = {
+    "RVE-REG": { code: "RVE-REG", label: "GRL Asset Registration (RVE)", feeKine: 0.10, days: 386.6, sac: "998311" },
+    "MKT-STD": { code: "MKT-STD", label: "Marketplace Standard Listing", feeKine: 0.25, days: 30, sac: "998361" },
+    "MKT-TOP": { code: "MKT-TOP", label: "Marketplace District Spotlight", feeKine: 1.00, days: 60, sac: "998361" },
+    "PROP-BASIC": { code: "PROP-BASIC", label: "Property Standard Classified", feeKine: 3.00, days: 30, sac: "998361" },
+    "PROP-PLUS": { code: "PROP-PLUS", label: "Property District Highlight", feeKine: 8.00, days: 60, sac: "998361" },
+    "PROP-PRO": { code: "PROP-PRO", label: "Property RERA Project Spotlight", feeKine: 20.00, days: 90, sac: "998361" }
+  };
+
+  // === 30% PARTNER COMMISSION SPLIT (ON PAID INR BASE VALUE ONLY) ===
+  const COMMISSION_SPLIT = {
+    AA: 0.15,   // 15.0% Associate Node
+    RR: 0.05,   //  5.0% Regional Node
+    RR_PLUS: 0.035, // 3.5% Senior Regional Node
+    SS: 0.025,  //  2.5% State Node
+    PP: 0.02,   //  2.0% Primary Production Node
+    GG: 0.02    //  2.0% National / Global Node (Total = 30.0%)
+  };
+
+  function round2(num) {
+    return +(Number(num) || 0).toFixed(2);
   }
 
-  const TIERS = {
-    'SUB-01': { code: 'SUB-01', name: 'Basic (Individual)', feeInr: 472, baseInr: 400, gstInr: 72, bucketAFlux: 209, maxAssets: 20, capKine: 200.0 },
-    'SUB-02': { code: 'SUB-02', name: 'Micro Corporate', feeInr: 2360, baseInr: 2000, gstInr: 360, bucketAFlux: 1045, maxAssets: 100, capKine: 1000.0 },
-    'SUB-03': { code: 'SUB-03', name: 'Small Corporate', feeInr: 5900, baseInr: 5000, gstInr: 900, bucketAFlux: 2612, maxAssets: 250, capKine: 2500.0 },
-    'SUB-04': { code: 'SUB-04', name: 'Medium Corporate', feeInr: 14160, baseInr: 12000, gstInr: 2160, bucketAFlux: 6268, maxAssets: 600, capKine: 6000.0 },
-    'SUB-05': { code: 'SUB-05', name: 'Big Corporate', feeInr: 29500, baseInr: 25000, gstInr: 4500, bucketAFlux: 13059, maxAssets: 1300, capKine: 13000.0 }
-  };
-
-  // KUTS 16 Functional Categories + Depreciation Class Mapping (DC-A to DC-E)
-  const CATEGORIES = {
-    '01': { code: '01', name: 'Land, Real Estate & Physical Infrastructure', depClass: 'DC-A', annualDep: 0.00, floor: 1.00 },
-    '02': { code: '02', name: 'Agricultural, Forestry & Ecological Assets', depClass: 'DC-B', annualDep: 0.05, floor: 0.50 },
-    '03': { code: '03', name: 'Energy Generation & Renewable Power Systems', depClass: 'DC-C', annualDep: 0.10, floor: 0.25 },
-    '04': { code: '04', name: 'Neural, AI Models & Compute Infrastructure', depClass: 'DC-E', annualDep: 0.25, floor: 0.10 },
-    '05': { code: '05', name: 'Industrial Machinery, Tools & Manufacturing', depClass: 'DC-C', annualDep: 0.10, floor: 0.20 },
-    '06': { code: '06', name: 'Transport, Fleet & Logistics Equipment', depClass: 'DC-D', annualDep: 0.15, floor: 0.15 },
-    '07': { code: '07', name: 'Water, Sanitation & Environmental Utilities', depClass: 'DC-B', annualDep: 0.05, floor: 0.40 },
-    '08': { code: '08', name: 'Commercial Inventory & Trade Stock', depClass: 'DC-E', annualDep: 0.25, floor: 0.10 },
-    '09': { code: '09', name: 'Software Platforms, Databases & Digital Code', depClass: 'DC-D', annualDep: 0.15, floor: 0.15 },
-    '10': { code: '10', name: 'Intellectual Property, Patents, Books & Copyrights', depClass: 'DC-B', annualDep: 0.05, floor: 0.50 },
-    '11': { code: '11', name: 'Educational, Training & Knowledge Curricula', depClass: 'DC-C', annualDep: 0.10, floor: 0.30 },
-    '12': { code: '12', name: 'Closed-Loop Vouchers, Credits & Ledger Instruments', depClass: 'DC-A', annualDep: 0.00, floor: 1.00 },
-    '13': { code: '13', name: 'Healthcare, Medical & Wellness Equipment', depClass: 'DC-D', annualDep: 0.15, floor: 0.20 },
-    '14': { code: '14', name: 'Cultural Heritage, Art & Archival Collections', depClass: 'DC-A', annualDep: 0.00, floor: 1.00 },
-    '15': { code: '15', name: 'Community Cooperatives & Shared MSME Hubs', depClass: 'DC-B', annualDep: 0.05, floor: 0.50 },
-    '16': { code: '16', name: 'Human Skill Credentials & Verified Service Capacity', depClass: 'DC-C', annualDep: 0.10, floor: 0.30 }
-  };
-
-  const VERIFICATION_WEIGHTS = {
-    'SELF-DECLARED': 0.50,
-    'DOCUMENT-HASHED': 0.85,
-    'RNO-ATTESTED': 1.00
-  };
-
-  const CONDITION_FACTORS = {
-    'NEW': 1.00,
-    'GOOD': 0.85,
-    'FAIR': 0.65,
-    'AGED': 0.45
-  };
-
-  async function sha256Hex(input) {
-    const str = typeof input === 'string' ? input : JSON.stringify(input);
-    if (global.crypto && global.crypto.subtle) {
-      const buf = new TextEncoder().encode(str);
-      const digest = await global.crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < str.length; i++) {
-      const ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    const part1 = (h1 >>> 0).toString(16).padStart(8, '0');
-    const part2 = (h2 >>> 0).toString(16).padStart(8, '0');
-    return (part1 + part2).repeat(4);
+  // === 1. INDIAN FINANCIAL YEAR TARIFF CALCULATOR (₹170 + 6% APRIL 1) ===
+  function getCurrentKineRateINR(dateObj = new Date()) {
+    const year = dateObj.getUTCFullYear();
+    const month = dateObj.getUTCMonth(); // 0 = Jan, 3 = Apr
+    const currentFYStart = month >= 3 ? year : year - 1;
+    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
+    const rateINR = round2(BASE_RATE_INR * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY));
+    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
+    return {
+      fyLabel,
+      rateINR,
+      fluxRateINR: +(rateINR / 100).toFixed(4),
+      usdRate: BASE_KINE_USD
+    };
   }
 
-  function computeKutsTimestamp(dateObj, nodeCode, subTick) {
-    const dt = dateObj instanceof Date ? dateObj : new Date();
-    const year = dt.getUTCFullYear();
-    const month = dt.getUTCMonth() + 1;
-    const day = dt.getUTCDate();
-    const a = Math.floor((14 - month) / 12);
-    const y = year + 4800 - a;
-    const m = month + 12 * a - 3;
-    const jdnInt = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-    const dayFrac = (dt.getUTCHours() * 3600 + dt.getUTCMinutes() * 60 + dt.getUTCSeconds() + dt.getUTCMilliseconds() / 1000) / 86400;
-    const jdnEvent = jdnInt + dayFrac - 0.5;
-    const jdnT0 = -1931076.5;
-    const elapsedSeconds = (jdnEvent - jdnT0) * 86400;
-    let ticks = BigInt(Math.round(elapsedSeconds / 3.34e-7));
-    const fields = new Array(11).fill('00');
-    for (let i = 10; i >= 0; i--) {
-      const rem = Number(ticks % 100n);
-      fields[i] = String(rem).padStart(2, '0');
-      ticks = ticks / 100n;
-    }
-    const node = (nodeCode || 'THR').toUpperCase().slice(0, 3);
-    const sub = String(subTick || 0).padStart(2, '0');
-    return fields.join('.') + '-' + node + '.' + sub;
+  function calculateCommissionBreakdownINR(paidBaseINR) {
+    const base = round2(paidBaseINR);
+    return {
+      paidBaseINR: base,
+      AA: round2(base * COMMISSION_SPLIT.AA),
+      RR: round2(base * COMMISSION_SPLIT.RR),
+      RR_PLUS: round2(base * COMMISSION_SPLIT.RR_PLUS),
+      SS: round2(base * COMMISSION_SPLIT.SS),
+      PP: round2(base * COMMISSION_SPLIT.PP),
+      GG: round2(base * COMMISSION_SPLIT.GG),
+      totalPartnerPoolINR: round2(base * 0.30)
+    };
   }
 
-  function computeVestingMetrics(state) {
-    const nowMs = Date.now();
-    const createdMs = new Date(state.activatedAtUtc).getTime();
-    const elapsedDays = Math.max(1, Math.floor((nowMs - createdMs) / 86400000) + 1 + (state.simulatedExtraDays || 0));
-    const cycleDay = ((elapsedDays - 1) % 386) + 1;
-    const completedEpochs = Math.min(40, Math.floor(elapsedDays / 39));
+  // === 2. CRYPTOGRAPHY: SHA-256 HASHING & WEB CRYPTO ECDSA P-256 ===
+  async function sha256Hex(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
 
-    let totalMinted = 0;
-    let totalUnlocked = 0;
+  async function getOrCreateMasterECDSAKeyPair() {
+    const stored = localStorage.getItem(STORAGE_KEYS.ECDSA_KEYS);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      const privateKey = await crypto.subtle.importKey(
+        "jwk",
+        parsed.privateJwk,
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign"]
+      );
+      const publicKey = await crypto.subtle.importKey(
+        "jwk",
+        parsed.publicJwk,
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["verify"]
+      );
+      return { privateKey, publicKey, publicJwk: parsed.publicJwk };
+    }
 
-    (state.assets || []).forEach(function (asset) {
-      if (asset.status === 'DEREGISTERED') {
-        totalUnlocked += asset.vestedAtDeregistration || 0;
-        return;
+    const keyPair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const privateJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+    const publicJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+    localStorage.setItem(STORAGE_KEYS.ECDSA_KEYS, JSON.stringify({ privateJwk, publicJwk }));
+    return { privateKey: keyPair.privateKey, publicKey: keyPair.publicKey, publicJwk };
+  }
+
+  async function signPayloadECDSA(payloadString) {
+    const { privateKey } = await getOrCreateMasterECDSAKeyPair();
+    const encoded = new TextEncoder().encode(payloadString);
+    const sigBuffer = await crypto.subtle.sign(
+      { name: "ECDSA", hash: { name: "SHA-256" } },
+      privateKey,
+      encoded
+    );
+    return Array.from(new Uint8Array(sigBuffer))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function verifySignatureECDSA(payloadString, sigHex, publicJwk) {
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      publicJwk,
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["verify"]
+    );
+    const sigBytes = new Uint8Array(sigHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+    return crypto.subtle.verify(
+      { name: "ECDSA", hash: { name: "SHA-256" } },
+      publicKey,
+      sigBytes,
+      new TextEncoder().encode(payloadString)
+    );
+  }
+
+  // === 3. STORAGE ACCESSORS ===
+  function getProfile() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+  }
+
+  function saveProfile(profile) {
+    profile.bucketA = round2(profile.bucketA);
+    profile.bucketB = round2(profile.bucketB);
+    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+    return profile;
+  }
+
+  function getGrlAssets() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
+  }
+
+  function saveGrlAssets(assets) {
+    localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+    return assets;
+  }
+
+  function getMasterBucketLog() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
+  }
+
+  // === 4. PINALEAF MASTER BUCKET (MB-01, MB-02, MB-03) ===
+  function computeMasterBucketBalances(log = getMasterBucketLog()) {
+    const bal = { "MB-01": 0, "MB-02": 0, "MB-03": 0 };
+    log.forEach(entry => {
+      if (Object.prototype.hasOwnProperty.call(bal, entry.subAccount)) {
+        const amt = Number(entry.kineAmount) || 0;
+        bal[entry.subAccount] += entry.direction === "INFLOW" ? amt : -amt;
       }
-      totalMinted += asset.netKineMinted;
-      const assetCreatedMs = new Date(asset.registeredAtUtc).getTime();
-      const assetDays = Math.max(0, Math.floor((nowMs - assetCreatedMs) / 86400000) + (state.simulatedExtraDays || 0));
-      const assetEpochs = Math.min(40, Math.floor(assetDays / 39));
-      const unlockRatio = Math.min(1.0, assetEpochs * 0.025);
-      const unlockedForAsset = +(asset.netKineMinted * unlockRatio).toFixed(4);
-      asset.unlockedKine = unlockedForAsset;
-      totalUnlocked += unlockedForAsset;
+    });
+    return {
+      mb01: round2(bal["MB-01"]),
+      mb02: round2(bal["MB-02"]),
+      mb03: round2(bal["MB-03"]),
+      total: round2(bal["MB-01"] + bal["MB-02"] + bal["MB-03"])
+    };
+  }
+
+  async function appendMasterBucketEntry({
+    subAccount,      // "MB-01" | "MB-02" | "MB-03"
+    direction,       // "INFLOW" | "OUTFLOW"
+    eventType,       // "RVE_FEE" | "MKT_AD_FEE" | "PROP_AD_FEE" | "B2B_SERVICE_FEE" | "ASSET_BUYOUT_TRANSFER" | "PROMO_GRANT_BUCKET_A" | "ALLOCATE_TO_MB03" | "ALLOCATED_FROM_MB01"
+    counterpartyNode,
+    referenceId,
+    kineAmount,
+    extraMeta = {}
+  }) {
+    const log = getMasterBucketLog();
+    const prevHash = log.length ? log[log.length - 1].txHash : "0".repeat(64);
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const timestampUTC = new Date().toISOString();
+    const cleanAmount = round2(kineAmount);
+
+    const canonicalPayload = JSON.stringify({
+      timestampUTC,
+      masterNode: MASTER_NODE_ID,
+      subAccount,
+      direction,
+      eventType,
+      counterpartyNode,
+      referenceId,
+      kineAmount: cleanAmount,
+      fyLabel,
+      rateINR,
+      prevHash
     });
 
-    const spentB = state.bucketBSpentKine || 0;
-    const availableUnlockedB = Math.max(0, +(totalUnlocked - spentB).toFixed(4));
-    const lockedB = Math.max(0, +(totalMinted - totalUnlocked).toFixed(4));
+    const txHash = await sha256Hex(canonicalPayload);
 
-    state.cycleDay = cycleDay;
-    state.completedEpochs = completedEpochs;
-    state.bucketBTotalKine = +totalMinted.toFixed(4);
-    state.bucketBUnlockedKine = availableUnlockedB;
-    state.bucketBLockedKine = lockedB;
-    state.portfolioUsedKine = +totalMinted.toFixed(4);
-    return state;
-  }
-
-  function getActiveState() {
-    const sandboxRaw = sessionStorage.getItem(SANDBOX_KEY);
-    if (sandboxRaw) {
-      try {
-        return computeVestingMetrics(JSON.parse(sandboxRaw));
-      } catch (e) {
-        sessionStorage.removeItem(SANDBOX_KEY);
-      }
-    }
-    const vaultRaw = localStorage.getItem(STORAGE_KEY);
-    if (vaultRaw) {
-      try {
-        return computeVestingMetrics(JSON.parse(vaultRaw));
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  }
-
-  function saveState(state) {
-    computeVestingMetrics(state);
-    if (state.isSandbox) {
-      sessionStorage.setItem(SANDBOX_KEY, JSON.stringify(state));
-    } else {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    return state;
-  }
-
-  async function appendBlock(state, type, summary, deltaDisplay, payload) {
-    const prevHash = state.blocks.length > 0
-      ? state.blocks[state.blocks.length - 1].hash
-      : '0000000000000000000000000000000000000000000000000000000000000000';
-    const index = state.blocks.length + 1;
-    const utc = new Date().toISOString();
-    const kutsTs = computeKutsTimestamp(new Date(), 'THR', index % 100);
-    const blockBody = { index, utc, kutsTs, type, summary, deltaDisplay, payload, prevHash };
-    const hash = await sha256Hex(blockBody);
-    const block = Object.assign({}, blockBody, { hash });
-    state.blocks.push(block);
-    return block;
-  }
-
-  function parseVoucherPayload(rawToken) {
-    const trimmed = (rawToken || '').trim();
-    if (!trimmed) throw new Error('Please paste a valid THRINC000 Category 12 Voucher payload.');
-
-    if (trimmed.startsWith('{')) {
-      let obj;
-      try {
-        obj = JSON.parse(trimmed);
-      } catch (e) {
-        throw new Error('Malformed JSON voucher token.');
-      }
-      if (!obj.issuer || obj.issuer !== 'THRINC000') {
-        throw new Error('Invalid voucher issuer. Only THRINC000 vouchers are accepted.');
-      }
-      if (!obj.voucherId || !obj.kind) {
-        throw new Error('Incomplete voucher fields.');
-      }
-      return obj;
-    }
-
-    const parts = trimmed.toUpperCase().split('-');
-    if (parts.length >= 5 && parts[0] === 'KUTS12') {
-      const kind = parts[1];
-      if (kind === 'SUB') {
-        const tierKey = parts[2].replace(/^SUB(\d{2})$/, 'SUB-$1');
-        if (!TIERS[tierKey]) throw new Error('Unknown subscription tier in voucher serial.');
-        return {
-          issuer: 'THRINC000',
-          voucherId: trimmed.toUpperCase(),
-          kind: 'SUBSCRIPTION',
-          tierCode: tierKey,
-          fxFloorRate: 173.40
-        };
-      }
-      if (kind === 'TOPUP') {
-        const flux = parseInt(parts[2], 10);
-        if (isNaN(flux) || flux <= 0) throw new Error('Invalid Flux amount in Top-Up serial.');
-        return {
-          issuer: 'THRINC000',
-          voucherId: trimmed.toUpperCase(),
-          kind: 'TOPUP',
-          fluxCredit: flux
-        };
-      }
-    }
-
-    throw new Error('Unrecognized Category 12 Voucher format. Mint a voucher via Node & Minter (THRINC000) or use Sandbox Mode.');
-  }
-
-  async function activateSubscriptionVoucher({ holderName, nodeIndex, voucherCode }) {
-    if (!holderName || holderName.length < 2) throw new Error('Please enter subscriber or enterprise name.');
-    if (!/^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/.test(nodeIndex)) {
-      throw new Error('Node Index must follow exact 12-digit format: GG-PP-SS-RR-AA-UU.');
-    }
-
-    const voucher = parseVoucherPayload(voucherCode);
-    if (voucher.kind !== 'SUBSCRIPTION') {
-      throw new Error('This token is a Top-Up voucher. Activate a Subscription Voucher (SUB-01 to SUB-05) first.');
-    }
-
-    const tier = TIERS[voucher.tierCode];
-    if (!tier) throw new Error('Invalid subscription tier.');
-
-    sessionStorage.removeItem(SANDBOX_KEY);
-
-    const state = {
-      version: 'KUTS-REV-8.2',
-      isSandbox: false,
-      holderName: holderName,
-      nodeIndex: nodeIndex,
-      tierCode: tier.code,
-      tierName: tier.name,
-      fxFloorRate: voucher.fxFloorRate || 173.40,
-      activatedAtUtc: new Date().toISOString(),
-      simulatedExtraDays: 0,
-      bucketAFlux: tier.bucketAFlux,
-      bucketBSpentKine: 0,
-      maxAssets: tier.maxAssets,
-      portfolioCapKine: tier.capKine,
-      redeemedVouchers: [voucher.voucherId],
-      boundSubscribers: [],
-      assets: [],
-      blocks: []
+    const entry = {
+      timestampUTC,
+      masterNode: MASTER_NODE_ID,
+      subAccount,
+      direction,
+      eventType,
+      counterpartyNode,
+      referenceId,
+      kineAmount: cleanAmount,
+      fyLabel,
+      fyRateINR: rateINR,
+      prevHash,
+      txHash,
+      ...extraMeta
     };
 
-    const block = await appendBlock(
-      state,
-      'SUBSCRIPTION_ACTIVATED',
-      'Activated ' + tier.code + ' (' + tier.name + ') via ' + voucher.voucherId,
-      '+' + tier.bucketAFlux + ' Flux (Bucket A)',
-      { tierCode: tier.code, nodeIndex: nodeIndex, voucherId: voucher.voucherId }
-    );
-
-    // Sync to Google Sheet -> Subscribers tab
-    syncToGoogleSheet('Subscribers', [
-      block.utc,
-      block.kutsTs,
-      nodeIndex,
-      holderName,
-      tier.code,
-      voucher.voucherId,
-      tier.bucketAFlux,
-      block.hash
-    ]);
-
-    return saveState(state);
+    log.push(entry);
+    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(log));
+    return entry;
   }
 
-  async function redeemTopupOrUpgradeVoucher(voucherCode) {
-    const state = getActiveState();
-    if (!state) throw new Error('No active subscriber vault found.');
-
-    const voucher = parseVoucherPayload(voucherCode);
-    if (state.redeemedVouchers && state.redeemedVouchers.includes(voucher.voucherId)) {
-      throw new Error('Double-spend blocked: This voucher (' + voucher.voucherId + ') has already been redeemed.');
-    }
-
-    state.redeemedVouchers = state.redeemedVouchers || [];
-    state.redeemedVouchers.push(voucher.voucherId);
-
-    if (voucher.kind === 'TOPUP') {
-      const credit = Number(voucher.fluxCredit || 0);
-      if (credit <= 0) throw new Error('Voucher has zero Flux credit.');
-      state.bucketAFlux += credit;
-      const block = await appendBlock(
-        state,
-        'BUCKET_A_TOPUP',
-        'Redeemed Top-Up Voucher ' + voucher.voucherId,
-        '+' + credit + ' Flux (Bucket A)',
-        { voucherId: voucher.voucherId, fluxCredit: credit }
-      );
-      if (!state.isSandbox) {
-        syncToGoogleSheet('Subscribers', [
-          block.utc,
-          block.kutsTs,
-          state.nodeIndex,
-          state.holderName,
-          state.tierCode + ' (TOPUP)',
-          voucher.voucherId,
-          state.bucketAFlux,
-          block.hash
-        ]);
+  async function verifyMasterHashChain(log = getMasterBucketLog()) {
+    let expectedPrev = "0".repeat(64);
+    for (let i = 0; i < log.length; i++) {
+      const e = log[i];
+      if (e.prevHash !== expectedPrev) {
+        return { valid: false, failedIndex: i, reason: `prevHash mismatch at row ${i + 1}` };
       }
-      return saveState(state);
-    }
-
-    if (voucher.kind === 'SUBSCRIPTION') {
-      const newTier = TIERS[voucher.tierCode];
-      if (!newTier) throw new Error('Invalid upgrade tier.');
-      state.tierCode = newTier.code;
-      state.tierName = newTier.name;
-      state.maxAssets = Math.max(state.maxAssets, newTier.maxAssets);
-      state.portfolioCapKine = Math.max(state.portfolioCapKine, newTier.capKine);
-      state.bucketAFlux += newTier.bucketAFlux;
-      const block = await appendBlock(
-        state,
-        'TIER_UPGRADE',
-        'Upgraded to ' + newTier.code + ' (' + newTier.name + ') • Preserved existing vesting timers',
-        '+' + newTier.bucketAFlux + ' Flux (Bucket A)',
-        { tierCode: newTier.code, voucherId: voucher.voucherId }
-      );
-      if (!state.isSandbox) {
-        syncToGoogleSheet('Subscribers', [
-          block.utc,
-          block.kutsTs,
-          state.nodeIndex,
-          state.holderName,
-          newTier.code + ' (UPGRADE)',
-          voucher.voucherId,
-          state.bucketAFlux,
-          block.hash
-        ]);
+      const recomputed = await sha256Hex(JSON.stringify({
+        timestampUTC: e.timestampUTC,
+        masterNode: e.masterNode,
+        subAccount: e.subAccount,
+        direction: e.direction,
+        eventType: e.eventType,
+        counterpartyNode: e.counterpartyNode,
+        referenceId: e.referenceId,
+        kineAmount: round2(e.kineAmount),
+        fyLabel: e.fyLabel,
+        rateINR: round2(e.fyRateINR),
+        prevHash: e.prevHash
+      }));
+      if (recomputed !== e.txHash) {
+        return { valid: false, failedIndex: i, reason: `SHA-256 digest mismatch at row ${i + 1}` };
       }
-      return saveState(state);
+      expectedPrev = e.txHash;
     }
-
-    throw new Error('Unsupported voucher type.');
+    return { valid: true, totalEntries: log.length };
   }
 
-  function calculateAssetValuation({ categoryCode, grossInr, purchaseYear, condition, verificationTier, fxFloorRate }) {
-    const cat = CATEGORIES[categoryCode];
-    if (!cat) throw new Error('Invalid KUTS Functional Category (01–16).');
-    const gross = Number(grossInr);
-    if (isNaN(gross) || gross <= 0) throw new Error('Gross asset value in INR must be greater than zero.');
+  // === 5. SUBSCRIBER WALLET OPERATIONS (BUCKET A & BUCKET B) ===
 
-    const currentYear = new Date().getUTCFullYear();
-    const yr = parseInt(purchaseYear, 10) || currentYear;
-    if (yr < 1900 || yr > currentYear) throw new Error('Acquisition year must be between 1900 and ' + currentYear + '.');
-
-    const ageYears = Math.max(0, currentYear - yr);
-    const depFactor = Math.max(cat.floor, +(1 - ageYears * cat.annualDep).toFixed(4));
-    const condFactor = CONDITION_FACTORS[condition] || 0.85;
-    const verifWeight = VERIFICATION_WEIGHTS[verificationTier] || 0.50;
-    const fx = fxFloorRate || 173.40;
-
-    const netInr = +(gross * depFactor * condFactor * verifWeight).toFixed(2);
-    const grossKine = +(netInr / fx).toFixed(4);
-    const governanceSplitKine = +(grossKine * 0.03).toFixed(4);
-    const netKineMinted = +(grossKine - governanceSplitKine).toFixed(4);
-
-    if (netKineMinted < 1.0) {
-      throw new Error('Minimum net asset valuation is 1.00 Kine (computed: ' + netKineMinted.toFixed(2) + ' K).');
+  /**
+   * Bucket A-Only Spend -> Credits Pinaleaf Master Bucket MB-01
+   */
+  async function spendFromBucketA({ feeKine, eventType, referenceId, sacCode = "998361" }) {
+    const profile = getProfile();
+    if (!profile) throw new Error("No active subscriber profile found.");
+    const cost = round2(feeKine);
+    if (profile.bucketA < cost) {
+      throw new Error(`Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). Required: ${cost.toFixed(2)} K.`);
     }
 
-    return {
-      categoryCode: cat.code,
-      categoryName: cat.name,
-      depClass: cat.depClass,
-      ageYears,
-      depFactor,
-      condFactor,
-      verifWeight,
-      grossInr: gross,
-      netInr,
-      grossKine,
-      governanceSplitKine,
-      netKineMinted
-    };
+    profile.bucketA = round2(profile.bucketA - cost);
+    saveProfile(profile);
+
+    const mb01Entry = await appendMasterBucketEntry({
+      subAccount: "MB-01",
+      direction: "INFLOW",
+      eventType,
+      counterpartyNode: profile.nodeIndex,
+      referenceId,
+      kineAmount: cost,
+      extraMeta: { sacCode }
+    });
+
+    return { profile, mb01Entry };
   }
 
-  async function registerAsset(params) {
-    const state = getActiveState();
-    if (!state) throw new Error('Activate a subscriber vault or launch Sandbox first.');
+  /**
+   * Category 12 Top-Up Voucher -> 100% Paid Kine + 30% Instant Unlock from Bucket B into Bucket A
+   */
+  async function applyBucketATopUp({ purchasedKine, voucherId, paymentRefINR }) {
+    const profile = getProfile();
+    if (!profile) throw new Error("No active subscriber profile found.");
+    const paidK = round2(purchasedKine);
+    if (paidK <= 0) throw new Error("Purchased Kine must be greater than 0.");
 
-    if (state.bucketAFlux < 10) {
-      throw new Error('Insufficient Bucket A balance. Each asset registration requires a 10 Flux (0.10 K) RVE verification fee.');
-    }
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const paidBaseINR = round2(paidK * rateINR);
+    const gstINR = round2(paidBaseINR * 0.18);
+    const totalPayableINR = round2(paidBaseINR + gstINR);
 
-    const activeAssets = (state.assets || []).filter(a => a.status !== 'DEREGISTERED');
-    if (activeAssets.length >= state.maxAssets) {
-      throw new Error('Tier asset count limit reached (' + state.maxAssets + ' assets). Upgrade tier to register more.');
-    }
+    // 30% instant unlock from subscriber's existing Bucket B
+    const instantMatchFromB = Math.min(round2(paidK * TOPUP_MATCH_RATIO), round2(profile.bucketB));
 
-    const val = calculateAssetValuation(Object.assign({}, params, { fxFloorRate: state.fxFloorRate }));
-    if (state.portfolioUsedKine + val.netKineMinted > state.portfolioCapKine) {
-      throw new Error(
-        'Portfolio cap exceeded: Adding ' + val.netKineMinted.toFixed(2) + ' K would exceed your ' +
-        state.tierCode + ' limit of ' + state.portfolioCapKine.toFixed(2) + ' K.'
-      );
-    }
+    profile.bucketA = round2(profile.bucketA + paidK + instantMatchFromB);
+    profile.bucketB = round2(profile.bucketB - instantMatchFromB);
+    saveProfile(profile);
 
-    const fingerprintInput = [
-      state.nodeIndex,
-      params.categoryCode,
-      (params.title || '').trim().toLowerCase(),
-      (params.serialOrDocRef || '').trim().toLowerCase(),
-      params.documentHash || 'NO_DOC'
-    ].join('|');
-    const assetFingerprint = await sha256Hex(fingerprintInput);
-
-    if (activeAssets.some(a => a.fingerprint === assetFingerprint)) {
-      throw new Error('Duplicate Asset Blocked: An active asset with this exact fingerprint already exists in your vault.');
-    }
-
-    const subTick = (state.assets.length + 1) % 100;
-    const kutsTs = computeKutsTimestamp(new Date(), 'THR', subTick);
-    const kutsAssetId = params.categoryCode + ':' + kutsTs;
-
-    state.bucketAFlux = +(state.bucketAFlux - 10).toFixed(2);
-
-    const assetRecord = {
-      kutsAssetId: kutsAssetId,
-      title: (params.title || '').trim(),
-      serialOrDocRef: (params.serialOrDocRef || '').trim(),
-      categoryCode: val.categoryCode,
-      categoryName: val.categoryName,
-      depClass: val.depClass,
-      grossInr: val.grossInr,
-      netInr: val.netInr,
-      purchaseYear: params.purchaseYear,
-      condition: params.condition,
-      verificationTier: params.verificationTier,
-      documentHash: params.documentHash || null,
-      grossKine: val.grossKine,
-      governanceSplitKine: val.governanceSplitKine,
-      netKineMinted: val.netKineMinted,
-      unlockedKine: 0,
-      registeredAtUtc: new Date().toISOString(),
-      status: 'ACTIVE',
-      fingerprint: assetFingerprint
-    };
-
-    state.assets.push(assetRecord);
-
-    const block = await appendBlock(
-      state,
-      'ASSET_MINTED',
-      'Registered [' + val.categoryCode + '] ' + assetRecord.title + ' (' + params.verificationTier + ')',
-      '+' + val.netKineMinted.toFixed(2) + ' K (Bucket B) | -10 Flux (Bucket A)',
-      { kutsAssetId: kutsAssetId, fingerprint: assetFingerprint, netKineMinted: val.netKineMinted }
-    );
-
-    // Sync to Google Sheet -> Assets tab (real vaults only)
-    if (!state.isSandbox) {
-      syncToGoogleSheet('Assets', [
-        block.utc,
-        kutsTs,
-        state.nodeIndex,
-        kutsAssetId,
-        val.categoryCode + ' - ' + val.categoryName,
-        assetRecord.title,
-        params.verificationTier,
-        val.netInr,
-        val.netKineMinted,
-        assetFingerprint
-      ]);
-    }
-
-    saveState(state);
-    return assetRecord;
-  }
-
-  async function deregisterAsset(kutsAssetId) {
-    const state = getActiveState();
-    if (!state) throw new Error('No active vault.');
-    const asset = (state.assets || []).find(a => a.kutsAssetId === kutsAssetId && a.status === 'ACTIVE');
-    if (!asset) throw new Error('Active asset not found.');
-
-    computeVestingMetrics(state);
-    const vestedAmount = asset.unlockedKine || 0;
-    const retiredAmount = +(asset.netKineMinted - vestedAmount).toFixed(4);
-
-    asset.status = 'DEREGISTERED';
-    asset.vestedAtDeregistration = vestedAmount;
-    asset.deregisteredAtUtc = new Date().toISOString();
-
-    await appendBlock(
-      state,
-      'ASSET_DEREGISTERED',
-      'De-registered ' + asset.title + ' (Retained ' + vestedAmount.toFixed(2) + ' K vested; retired ' + retiredAmount.toFixed(2) + ' K unvested)',
-      '-' + retiredAmount.toFixed(2) + ' K Unvested Retired',
-      { kutsAssetId: kutsAssetId, vestedRetained: vestedAmount, unvestedRetired: retiredAmount }
-    );
-
-    return saveState(state);
-  }
-
-  async function redeemPinaleafService({ skuCode, serviceFeeInr, gstInr, govtInr, settlementMode }) {
-    const state = getActiveState();
-    if (!state) throw new Error('Activate a subscriber vault or launch Sandbox first.');
-    computeVestingMetrics(state);
-
-    const fx = state.fxFloorRate || 173.40;
-    const totalServiceKine = +(serviceFeeInr / fx).toFixed(4);
-    let bucketBUsed = 0;
-
-    if (settlementMode === 'SPLIT_50_50') {
-      bucketBUsed = +Math.min(totalServiceKine * 0.5, state.bucketBUnlockedKine).toFixed(4);
-    }
-
-    const bucketAUsedKine = +(totalServiceKine - bucketBUsed).toFixed(4);
-    const bucketAUsedFlux = +(bucketAUsedKine * 100).toFixed(2);
-
-    if (state.bucketAFlux < bucketAUsedFlux) {
-      const shortfallFlux = Math.ceil(bucketAUsedFlux - state.bucketAFlux);
-      throw new Error(
-        'Insufficient Bucket A balance: Need ' + bucketAUsedFlux.toFixed(0) + ' Flux (' + bucketAUsedKine.toFixed(2) +
-        ' K), available ' + Math.floor(state.bucketAFlux) + ' Flux. Please redeem a Top-Up Voucher for at least ' + shortfallFlux + ' Flux.'
-      );
-    }
-
-    state.bucketAFlux = +(state.bucketAFlux - bucketAUsedFlux).toFixed(2);
-    state.bucketBSpentKine = +((state.bucketBSpentKine || 0) + bucketBUsed).toFixed(4);
-
-    const orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
-    const inrDue = +(Number(gstInr || 0) + Number(govtInr || 0)).toFixed(2);
-
-    const block = await appendBlock(
-      state,
-      'SERVICE_REDEEMED',
-      'Pinaleaf Service ' + skuCode + ' (' + orderId + ') • Pure Closed-Loop Kine Settlement',
-      '-' + bucketBUsed.toFixed(2) + ' K (B) | -' + bucketAUsedKine.toFixed(2) + ' K (A)',
-      { orderId, skuCode, bucketBUsed, bucketAUsedKine, inrDue }
-    );
-
-    // Sync to Google Sheet -> Service_Orders tab (real vaults only)
-    if (!state.isSandbox) {
-      syncToGoogleSheet('Service_Orders', [
-        block.utc,
-        orderId,
-        state.nodeIndex,
-        skuCode,
-        bucketBUsed,
-        bucketAUsedKine,
-        inrDue,
-        block.hash
-      ]);
-    }
-
-    saveState(state);
-    return { orderId, skuCode, bucketBUsed, bucketAUsed: bucketAUsedKine, inrDue };
-  }
-
-  async function startSandboxSession() {
-    const sampleState = {
-      version: 'KUTS-REV-8.2',
-      isSandbox: true,
-      holderName: 'Demo Subscriber (KUTS Preview)',
-      nodeIndex: '01-01-01-01-01-99',
-      tierCode: 'SUB-01',
-      tierName: 'Basic (Individual)',
-      fxFloorRate: 173.40,
-      activatedAtUtc: new Date().toISOString(),
-      simulatedExtraDays: 39,
-      bucketAFlux: 199,
-      bucketBSpentKine: 0,
-      maxAssets: 20,
-      portfolioCapKine: 200.0,
-      redeemedVouchers: ['SANDBOX-SUB01-DEMO'],
-      boundSubscribers: ['01-01-01-01-01-11', '01-01-01-01-01-12'],
-      assets: [
-        {
-          kutsAssetId: '05:' + computeKutsTimestamp(new Date(), 'THR', 1),
-          title: 'Commercial Solar Dehydrator Unit (Sample)',
-          serialOrDocRef: 'INV-THR-2025-884',
-          categoryCode: '05',
-          categoryName: 'Industrial Machinery, Tools & Manufacturing',
-          depClass: 'DC-C',
-          grossInr: 25000,
-          netInr: 19125,
-          purchaseYear: 2025,
-          condition: 'GOOD',
-          verificationTier: 'DOCUMENT-HASHED',
-          documentHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          grossKine: 110.2941,
-          governanceSplitKine: 3.3088,
-          netKineMinted: 106.9853,
-          unlockedKine: 2.6746,
-          registeredAtUtc: new Date().toISOString(),
-          status: 'ACTIVE',
-          fingerprint: 'sample-sandbox-asset-001'
-        }
-      ],
-      blocks: []
-    };
-
-    await appendBlock(
-      sampleState,
-      'SANDBOX_INITIALIZED',
-      'Loaded SUB-01 Sandbox Preview with 1 sample asset & 1 completed 39-day epoch (2.5% unlocked)',
-      '+199 Flux (A) | +106.99 K (B)',
-      { mode: 'SANDBOX' }
-    );
-
-    syncToGoogleSheet('Visitor_Minter_Log', [
-      new Date().toISOString(),
-      'SANDBOX_STARTED',
-      'index.html',
-      '01-01-01-01-01-99',
-      'Visitor launched interactive SUB-01 sandbox preview',
-      localStorage.getItem('kinepool_lang') || 'en'
-    ]);
-
-    return saveState(sampleState);
-  }
-
-  function exitSandboxSession() {
-    sessionStorage.removeItem(SANDBOX_KEY);
-  }
-
-  async function advanceSandboxEpoch() {
-    const state = getActiveState();
-    if (!state || !state.isSandbox) return null;
-    state.simulatedExtraDays = (state.simulatedExtraDays || 0) + 39;
-    computeVestingMetrics(state);
-    await appendBlock(
-      state,
-      'EPOCH_SIMULATED',
-      'Simulated +39 Days (1 Expanse-Epoch) • Unlocked additional 2.5% Bucket B Kine',
-      'Unlocked: ' + state.bucketBUnlockedKine.toFixed(2) + ' K',
-      { completedEpochs: state.completedEpochs }
-    );
-    return saveState(state);
-  }
-
-  function exportVaultSnapshot() {
-    const state = getActiveState();
-    if (!state) {
-      alert('No active subscriber vault to export.');
-      return;
-    }
-    if (state.isSandbox) {
-      alert('Official .kinepool.json ledger export is disabled in Sandbox Preview Mode. Activate a real THRINC000 voucher first.');
-      return;
-    }
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'kinepool-vault-' + state.nodeIndex + '.kinepool.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  async function importVaultSnapshot(jsonText) {
-    let parsed;
-    try {
-      parsed = JSON.parse(jsonText);
-    } catch (e) {
-      throw new Error('Invalid JSON file. Please select a valid .kinepool.json vault backup.');
-    }
-    if (!parsed || parsed.version !== 'KUTS-REV-8.2' || !parsed.nodeIndex || !Array.isArray(parsed.blocks)) {
-      throw new Error('Unrecognized vault schema. Only KUTS-REV-8.2 snapshots are supported.');
-    }
-    for (let i = 0; i < parsed.blocks.length; i++) {
-      const blk = parsed.blocks[i];
-      const expectedPrev = i === 0
-        ? '0000000000000000000000000000000000000000000000000000000000000000'
-        : parsed.blocks[i - 1].hash;
-      if (blk.prevHash !== expectedPrev) {
-        throw new Error('Ledger Integrity Alert: Hash chain broken at Block #' + blk.index + '.');
+    // Reduce remainingBucketBKine proportionally across active assets
+    if (instantMatchFromB > 0) {
+      let remainingToDeduct = instantMatchFromB;
+      const assets = getGrlAssets();
+      for (const asset of assets) {
+        if (asset.status === "ACQUIRED_BY_PINALEAF" || remainingToDeduct <= 0) continue;
+        const avail = round2(asset.remainingBucketBKine ?? asset.allocatedKine);
+        const deduct = Math.min(avail, remainingToDeduct);
+        asset.remainingBucketBKine = round2(avail - deduct);
+        remainingToDeduct = round2(remainingToDeduct - deduct);
       }
-      const verifyObj = {
-        index: blk.index,
-        utc: blk.utc,
-        kutsTs: blk.kutsTs,
-        type: blk.type,
-        summary: blk.summary,
-        deltaDisplay: blk.deltaDisplay,
-        payload: blk.payload,
-        prevHash: blk.prevHash
-      };
-      const recomputed = await sha256Hex(verifyObj);
-      if (recomputed !== blk.hash) {
-        throw new Error('Ledger Integrity Alert: Tampered block digest detected at Block #' + blk.index + '.');
-      }
-    }
-    parsed.isSandbox = false;
-    sessionStorage.removeItem(SANDBOX_KEY);
-    return saveState(parsed);
-  }
-
-  function clearActiveSession() {
-    sessionStorage.removeItem(SANDBOX_KEY);
-    localStorage.removeItem(STORAGE_KEY);
-  }
-
-  async function mintAdminVoucher({ passphrase, kind, tierCode, fluxCredit, fxFloorRate, recipientNote }) {
-    if (!passphrase || passphrase.length < 4) {
-      throw new Error('Enter your THRINC000 Admin Passphrase (minimum 4 characters).');
-    }
-    const salt = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const rawSig = await sha256Hex(passphrase + '|' + kind + '|' + (tierCode || fluxCredit) + '|' + salt);
-    const sigShort = rawSig.slice(0, 12).toUpperCase();
-
-    if (kind === 'SUBSCRIPTION') {
-      const tier = TIERS[tierCode];
-      if (!tier) throw new Error('Invalid tier selected.');
-      const voucherId = 'KUTS12-SUB-' + tierCode.replace('-', '') + '-' + salt + '-' + sigShort.slice(0, 8);
-      const issuedAtUtc = new Date().toISOString();
-
-      syncToGoogleSheet('Visitor_Minter_Log', [
-        issuedAtUtc,
-        'VOUCHER_MINTED',
-        'SUBSCRIPTION (' + tier.code + ')',
-        voucherId,
-        'Fee: ₹' + tier.feeInr + ' | Bucket A: ' + tier.bucketAFlux + ' Flux | Ref: ' + (recipientNote || 'N/A'),
-        localStorage.getItem('kinepool_lang') || 'en'
-      ]);
-
-      return {
-        issuer: 'THRINC000',
-        category: '12',
-        kind: 'SUBSCRIPTION',
-        voucherId: voucherId,
-        tierCode: tier.code,
-        tierName: tier.name,
-        feeInr: tier.feeInr,
-        bucketAFlux: tier.bucketAFlux,
-        fxFloorRate: Number(fxFloorRate) || 173.40,
-        recipientNote: recipientNote || '',
-        issuedAtUtc: issuedAtUtc,
-        signature: sigShort
-      };
+      saveGrlAssets(assets);
     }
 
-    const flux = parseInt(fluxCredit, 10);
-    if (isNaN(flux) || flux <= 0) throw new Error('Enter a valid positive Flux credit amount.');
-    const voucherId = 'KUTS12-TOPUP-' + flux + '-' + salt + '-' + sigShort.slice(0, 8);
-    const issuedAtUtc = new Date().toISOString();
+    const commissions = calculateCommissionBreakdownINR(paidBaseINR);
 
-    syncToGoogleSheet('Visitor_Minter_Log', [
-      issuedAtUtc,
-      'VOUCHER_MINTED',
-      'TOPUP (' + flux + ' Flux)',
+    await relayToGoogleSheets("VOUCHER_TOPUP_ACTIVATED", {
+      nodeIndex: profile.nodeIndex,
       voucherId,
-      'Bucket A Credit: ' + flux + ' Flux | Ref: ' + (recipientNote || 'N/A'),
-      localStorage.getItem('kinepool_lang') || 'en'
-    ]);
+      paymentRefINR,
+      paidKine: paidK,
+      unlockedFromBucketB: instantMatchFromB,
+      totalCreditedToBucketA: round2(paidK + instantMatchFromB),
+      fyLabel,
+      rateINR,
+      paidBaseINR,
+      gstINR,
+      totalPayableINR,
+      commissions,
+      newBucketA: profile.bucketA,
+      newBucketB: profile.bucketB
+    });
 
     return {
-      issuer: 'THRINC000',
-      category: '12',
-      kind: 'TOPUP',
-      voucherId: voucherId,
-      fluxCredit: flux,
-      recipientNote: recipientNote || '',
-      issuedAtUtc: issuedAtUtc,
-      signature: sigShort
+      profile,
+      paidKine: paidK,
+      unlockedFromBucketB: instantMatchFromB,
+      totalCreditedToBucketA: round2(paidK + instantMatchFromB),
+      paidBaseINR,
+      gstINR,
+      totalPayableINR,
+      commissions
     };
   }
 
-  // Log unique page visits once per browser session
-  function logPageVisit() {
-    try {
-      const page = (window.location.pathname.split('/').pop() || 'index.html');
-      const visitKey = 'kinepool_visited_' + page;
-      if (sessionStorage.getItem(visitKey)) return;
-      sessionStorage.setItem(visitKey, '1');
-      const state = getActiveState();
-      syncToGoogleSheet('Visitor_Minter_Log', [
-        new Date().toISOString(),
-        'PAGE_VISIT',
-        page,
-        state ? state.nodeIndex : 'GUEST',
-        document.referrer ? 'Ref: ' + document.referrer.slice(0, 120) : 'Direct / Bookmark',
-        localStorage.getItem('kinepool_lang') || 'en'
-      ]);
-    } catch (e) {}
+  /**
+   * 39-Day Cycle Checkpoint -> Credits 2% of Bucket A Closing Balance into Bucket B (Capped at Tier Limit)
+   */
+  async function apply39DayCycleReward(cycleNumber = 1) {
+    const profile = getProfile();
+    if (!profile) throw new Error("No active subscriber profile found.");
+    const tierSpec = TIER_SPECS[profile.tier] || TIER_SPECS["SUB-01"];
+
+    const rawBonus = round2(profile.bucketA * CYCLE_REWARD_RATIO);
+    const headroom = Math.max(0, round2(tierSpec.maxBucketBKine - profile.bucketB));
+    const creditedBonus = Math.min(rawBonus, headroom);
+
+    profile.bucketB = round2(profile.bucketB + creditedBonus);
+    profile.lastCycleRewardAtUTC = new Date().toISOString();
+    profile.completedCycles = cycleNumber;
+    saveProfile(profile);
+
+    await relayToGoogleSheets("CYCLE_39DAY_REWARD", {
+      nodeIndex: profile.nodeIndex,
+      cycleNumber,
+      bucketASnapshot: profile.bucketA,
+      creditedToBucketB: creditedBonus,
+      newBucketB: profile.bucketB,
+      tierCapKine: tierSpec.maxBucketBKine
+    });
+
+    return {
+      cycleNumber,
+      bucketASnapshot: profile.bucketA,
+      creditedToBucketB: creditedBonus,
+      newBucketB: profile.bucketB
+    };
   }
 
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', logPageVisit);
-    } else {
-      logPageVisit();
+  /**
+   * Pinaleaf Asset Buyout -> Transfers GRL Ownership to THRINC000 & Moves Linked Bucket B -> MB-02
+   */
+  async function executePinaleafAssetBuyout({ assetId, sellerNodeIndex, buyoutPriceINR, paymentRefINR }) {
+    const assets = getGrlAssets();
+    const asset = assets.find(a => a.assetId === assetId && a.status !== "ACQUIRED_BY_PINALEAF");
+    if (!asset) throw new Error(`Eligible GRL asset ${assetId} not found.`);
+
+    const profile = getProfile();
+    let transferableBucketB = round2(asset.remainingBucketBKine ?? asset.allocatedKine);
+
+    if (profile && profile.nodeIndex === sellerNodeIndex) {
+      transferableBucketB = Math.min(transferableBucketB, round2(profile.bucketB));
+      profile.bucketB = round2(profile.bucketB - transferableBucketB);
+      saveProfile(profile);
+    }
+
+    const nowUTC = new Date().toISOString();
+    asset.ownerNodeIndex = MASTER_NODE_ID;
+    asset.status = "ACQUIRED_BY_PINALEAF";
+    asset.buyoutPriceINR = round2(buyoutPriceINR);
+    asset.buyoutPaymentRef = paymentRefINR;
+    asset.transferredBucketBKine = transferableBucketB;
+    asset.buyoutTimestampUTC = nowUTC;
+    saveGrlAssets(assets);
+
+    const mb02Entry = await appendMasterBucketEntry({
+      subAccount: "MB-02",
+      direction: "INFLOW",
+      eventType: "ASSET_BUYOUT_TRANSFER",
+      counterpartyNode: sellerNodeIndex,
+      referenceId: `${assetId} | INR ₹${round2(buyoutPriceINR)} (${paymentRefINR})`,
+      kineAmount: transferableBucketB,
+      extraMeta: { buyoutPriceINR: round2(buyoutPriceINR), paymentRefINR }
+    });
+
+    await relayToGoogleSheets("PINALEAF_ASSET_BUYOUT", {
+      asset,
+      masterBucketEntry: mb02Entry
+    });
+
+    return {
+      assetId,
+      newOwner: MASTER_NODE_ID,
+      buyoutPriceINR: round2(buyoutPriceINR),
+      transferredToMB02: transferableBucketB,
+      mb02Entry
+    };
+  }
+
+  // === 6. NON-BLOCKING GOOGLE SHEETS RELAY ===
+  async function relayToGoogleSheets(action, payload) {
+    if (!GAS_RELAY_URL || !GAS_RELAY_URL.startsWith("https://")) return false;
+    try {
+      await fetch(GAS_RELAY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          masterNode: MASTER_NODE_ID,
+          timestampUTC: new Date().toISOString(),
+          ...payload
+        })
+      });
+      return true;
+    } catch (_err) {
+      return false;
     }
   }
 
+  // Expose Public API
   global.KinepoolEngine = {
-    TIERS,
-    CATEGORIES,
-    VERIFICATION_WEIGHTS,
-    CONDITION_FACTORS,
+    MASTER_NODE_ID,
+    STORAGE_KEYS,
+    TIER_SPECS,
+    SERVICE_TARIFFS,
+    COMMISSION_SPLIT,
+    RVE_FEE_KINE,
+    TOPUP_MATCH_RATIO,
+    CYCLE_REWARD_RATIO,
+    CYCLE_DAYS,
+    SUBSCRIPTION_YEAR_DAYS,
+    getCurrentKineRateINR,
+    calculateCommissionBreakdownINR,
     sha256Hex,
-    computeKutsTimestamp,
-    getActiveState,
-    saveState,
-    activateSubscriptionVoucher,
-    redeemTopupOrUpgradeVoucher,
-    calculateAssetValuation,
-    registerAsset,
-    deregisterAsset,
-    redeemPinaleafService,
-    startSandboxSession,
-    exitSandboxSession,
-    advanceSandboxEpoch,
-    exportVaultSnapshot,
-    importVaultSnapshot,
-    clearActiveSession,
-    mintAdminVoucher
+    getOrCreateMasterECDSAKeyPair,
+    signPayloadECDSA,
+    verifySignatureECDSA,
+    getProfile,
+    saveProfile,
+    getGrlAssets,
+    saveGrlAssets,
+    getMasterBucketLog,
+    computeMasterBucketBalances,
+    appendMasterBucketEntry,
+    verifyMasterHashChain,
+    spendFromBucketA,
+    applyBucketATopUp,
+    apply39DayCycleReward,
+    executePinaleafAssetBuyout,
+    relayToGoogleSheets
   };
 })(window);

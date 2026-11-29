@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinepool Property Classifieds | GRL & RERA Compliant Directory (THRINC000)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--blue); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .nav-links a.active { border-color: var(--blue); color: var(--blue); }
+    .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .val.green { color: var(--accent); }
+    .val.gold { color: var(--gold); }
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.45fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .grid-layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 0.85rem; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.3rem; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+    .tier-stack {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+    @media (max-width: 560px) { .tier-stack { grid-template-columns: 1fr; } }
+    .tier-option {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.65rem;
+      cursor: pointer;
+    }
+    .tier-option.selected { border-color: var(--blue); background: rgba(56, 189, 248, 0.12); }
+    .tier-option strong { display: block; font-size: 0.85rem; }
+    .tier-option span { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 0.15rem; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary { background: var(--blue); color: #082f49; }
+    .btn-primary:hover { background: #0ea5e9; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); margin-top: 0.5rem; font-size: 0.8rem; padding: 0.5rem; }
+    .alert {
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 0.9rem;
+      display: none;
+    }
+    .alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; display: block; }
+    .alert.success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent); color: #6ee7b7; display: block; }
+    .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filters input, .filters select { flex: 1; min-width: 135px; }
+    .prop-list { display: flex; flex-direction: column; gap: 0.95rem; }
+    .prop-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .prop-card.pro { border-color: var(--gold); }
+    .prop-card.plus { border-color: var(--blue); }
+    .badge-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.grl { border-color: var(--accent); color: var(--accent); }
+    .badge.rera { border-color: var(--blue); color: var(--blue); }
+    .badge.gold { border-color: var(--gold); color: var(--gold); }
+    .prop-card h3 { font-size: 1.02rem; margin-bottom: 0.25rem; }
+    .prop-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.45rem; }
+    .prop-specs {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.55rem;
+    }
+    .prop-price { font-size: 1.08rem; font-weight: 700; color: var(--text); margin-bottom: 0.55rem; }
+    .prop-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.6rem;
+      font-size: 0.78rem;
+    }
+    .wa-btn {
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.38rem 0.75rem;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .disclaimer {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Kinepool Immovable Property Classifieds</h1>
+    <p>GRL-Verified Real Estate & Land Directory • Origin Node: THRINC000 (Pinaleaf Advancements LLP)</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="asset-ledger.html">GRL Asset Ledger</a>
+    <a href="marketplace.html">Marketplace Ads</a>
+    <a href="property-classifieds.html" class="active">Property Classifieds</a>
+    <a href="node-directory.html">Node Directory</a>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Live Wallet & Rate Strip -->
+  <div class="status-strip">
+    <div class="stat-card">
+      <div class="label">Active Node Index</div>
+      <div class="val" id="uiNodeId">GUEST-NODE</div>
+      <div class="sub" id="uiTierLabel">Tier: Unverified</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Bucket A (Spendable Kine)</div>
+      <div class="val green" id="uiBucketA">0.00 K</div>
+      <div class="sub" id="uiBucketAInr">₹0.00 operational balance</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Bucket B (Vested Reserve)</div>
+      <div class="val gold" id="uiBucketB">0.00 K</div>
+      <div class="sub">Non-spendable • 30% top-up match</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Current Indian Tariff Rate</div>
+      <div class="val" id="uiFyRate">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
+    </div>
+  </div>
+
+  <div class="grid-layout">
+    <!-- Left Column: Publish Property Classified -->
+    <div class="panel">
+      <h2>Publish Property Classified (Bucket A Only)</h2>
+      <div id="formAlert" class="alert"></div>
+
+      <form id="propForm">
+        <div class="form-group">
+          <label for="grlPropSelect">1. Select Registered GRL Property Asset ID (Mandatory Gate)</label>
+          <select id="grlPropSelect" required>
+            <option value="">-- Select Immovable Property in GRL --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="propTitle">2. Property Listing Headline</label>
+          <input type="text" id="propTitle" placeholder="e.g., 12 Cent Residential Plot with Road Frontage near Kanimangalam" maxlength="100" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="propType">3. Property Type</label>
+            <select id="propType" required>
+              <option value="Residential Plot / Land">Residential Plot / Land</option>
+              <option value="Independent House / Villa">Independent House / Villa</option>
+              <option value="Apartment / Flat">Apartment / Flat</option>
+              <option value="Commercial Building / Office">Commercial Building / Office</option>
+              <option value="Agricultural / Plantation Land">Agricultural / Plantation Land</option>
+              <option value="Rental / Commercial Lease">Rental / Commercial Lease</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="advertiserRole">4. Advertiser Role</label>
+            <select id="advertiserRole" onchange="toggleReraRequirement()" required>
+              <option value="Individual Owner">Individual Owner (Direct Resale / Lease)</option>
+              <option value="RERA Builder / Promoter">RERA Registered Builder / Promoter</option>
+              <option value="RERA Real Estate Agent">RERA Registered Real Estate Agent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reraNumber" id="reraLabel">5. State RERA Registration Number (Optional for Individual Owner Resale)</label>
+          <input type="text" id="reraNumber" placeholder="e.g., K-RERA/PRJ/TSR/0123/2026 or Exempt – Individual Owner" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="areaSpec">6. Area / Dimensions</label>
+            <input type="text" id="areaSpec" placeholder="e.g., 12 Cents / 2,400 Sq.Ft." required />
+          </div>
+          <div class="form-group">
+            <label for="surveyRef">7. Survey / Sub-Registrar Ref (Masked/Public)</label>
+            <input type="text" id="surveyRef" placeholder="e.g., Sy. No. 412/3, Thrissur SRO" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="askingPriceInr">8. Asking Price / Monthly Rent (INR)</label>
+            <input type="number" id="askingPriceInr" min="1" step="1" placeholder="e.g., 4800000" required />
+          </div>
+          <div class="form-group">
+            <label for="propLocation">9. Village / Town & District</label>
+            <input type="text" id="propLocation" placeholder="e.g., Nedupuzha, Thrissur, Kerala" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ownerPhone">10. Direct Inquiry WhatsApp / Phone (0% Brokerage)</label>
+          <input type="tel" id="ownerPhone" placeholder="e.g., 919876543210" required />
+        </div>
+
+        <div class="form-group">
+          <label for="propNotes">11. Property Highlights & Access Details</label>
+          <textarea id="propNotes" rows="2" placeholder="Tar road frontage, clear title verified in GRL, water & electricity available."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>12. Select Property Ad Package (Deducted from Bucket A → MB-01)</label>
+          <div class="tier-stack">
+            <div class="tier-option selected" data-plan="PROP-BASIC" data-fee="3.00" data-days="30" onclick="selectPropPlan(this)">
+              <strong>PROP-BASIC</strong>
+              <span>3.00 K • 30 Days Standard</span>
+            </div>
+            <div class="tier-option" data-plan="PROP-PLUS" data-fee="8.00" data-days="60" onclick="selectPropPlan(this)">
+              <strong>PROP-PLUS</strong>
+              <span>8.00 K • 60 Days Highlight</span>
+            </div>
+            <div class="tier-option" data-plan="PROP-PRO" data-fee="20.00" data-days="90" onclick="selectPropPlan(this)">
+              <strong>PROP-PRO</strong>
+              <span>20.00 K • 90 Days Spotlight</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="publishBtn">Pay 3.00 K from Bucket A & Publish Property Ad</button>
+        <button type="button" class="btn btn-secondary" onclick="seedDemoPropertyVault()">Load Demo Subscriber & GRL Property (For Testing)</button>
+      </form>
+    </div>
+
+    <!-- Right Column: Live Property Directory -->
+    <div class="panel">
+      <h2>Active GRL-Verified Property Listings</h2>
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Search district, RERA ID, GRL ID, or title..." oninput="renderPropAds()" />
+        <select id="typeFilter" onchange="renderPropAds()">
+          <option value="ALL">All Property Types</option>
+          <option value="Residential Plot / Land">Residential Plot / Land</option>
+          <option value="Independent House / Villa">Independent House / Villa</option>
+          <option value="Apartment / Flat">Apartment / Flat</option>
+          <option value="Commercial Building / Office">Commercial Building / Office</option>
+          <option value="Agricultural / Plantation Land">Agricultural / Plantation Land</option>
+          <option value="Rental / Commercial Lease">Rental / Commercial Lease</option>
+        </select>
+      </div>
+      <div id="propList" class="prop-list"></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Statutory & Legal Notice (THRINC000):</strong> Registration of an immovable property in the Kinepool Global Resource Ledger (GRL) assigns a cryptographic SHA-256 reference index (`KUTS Rev 8.2`) for digital cataloguing and classified advertisement eligibility only. GRL registration and Kinepool property classifieds do <strong>not</strong> constitute or replace legal title registration under the <em>Indian Registration Act, 1908</em>. Under the <em>Real Estate (Regulation and Development) Act, 2016 (RERA)</em>, promoters and real estate agents advertising regulated projects must display a valid State RERA Registration Number. Pinaleaf Advancements LLP charges flat Kine advertisement fees under SAC 998361 (18% GST), collects <strong>0% brokerage or sale commission</strong>, and operates as a safe-harbor intermediary under Section 79 of the Information Technology Act, 2000.
+  </div>
+</div>
+
+<script>
+  // === CONFIGURATION & MASTER CONSTANTS ===
+  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script URL
+  const MASTER_NODE_ID = "THRINC000";
+  const STORAGE_KEYS = {
+    PROFILE: "kinepool_user_profile",
+    ASSETS: "kinepool_grl_assets",
+    PROP_ADS: "kinepool_property_ads",
+    MASTER_LOG: "kinepool_master_bucket_log"
+  };
+
+  let selectedPlan = { code: "PROP-BASIC", feeKine: 3.00, days: 30 };
+
+  // === FY 2026-27 (INR 170 + 6% ANNUAL ESCALATION) ===
+  function getCurrentKineRateINR(dateObj = new Date()) {
+    const BASE_RATE = 170.00;
+    const ANNUAL_ESCALATION = 0.06;
+    const BASE_FY_START = 2026;
+    const year = dateObj.getUTCFullYear();
+    const month = dateObj.getUTCMonth();
+    const currentFYStart = month >= 3 ? year : year - 1;
+    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
+    const rateINR = +(BASE_RATE * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY)).toFixed(2);
+    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
+    return { fyLabel, rateINR };
+  }
+
+  // === SHA-256 HASHING ===
+  async function sha256Hex(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getProfile() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+  }
+
+  function saveProfile(profile) {
+    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+  }
+
+  function getGrlAssets() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
+  }
+
+  function getPropAds() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROP_ADS) || "[]");
+  }
+
+  function toggleReraRequirement() {
+    const role = document.getElementById("advertiserRole").value;
+    const reraInput = document.getElementById("reraNumber");
+    const reraLabel = document.getElementById("reraLabel");
+    if (role === "Individual Owner") {
+      reraInput.required = false;
+      reraLabel.textContent = "5. State RERA Registration Number (Optional for Individual Owner Resale)";
+    } else {
+      reraInput.required = true;
+      reraLabel.textContent = "5. State RERA Registration Number (MANDATORY for Builder / Agent)";
+    }
+  }
+
+  function selectPropPlan(el) {
+    document.querySelectorAll(".tier-option").forEach(opt => opt.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedPlan = {
+      code: el.dataset.plan,
+      feeKine: parseFloat(el.dataset.fee),
+      days: parseInt(el.dataset.days, 10)
+    };
+    document.getElementById("publishBtn").textContent = `Pay ${selectedPlan.feeKine.toFixed(2)} K from Bucket A & Publish Property Ad`;
+  }
+
+  function showAlert(type, msg) {
+    const box = document.getElementById("formAlert");
+    box.className = `alert ${type}`;
+    box.textContent = msg;
+  }
+
+  function refreshUI() {
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+
+    const profile = getProfile();
+    if (profile) {
+      document.getElementById("uiNodeId").textContent = profile.nodeIndex;
+      document.getElementById("uiTierLabel").textContent = `Tier: ${profile.tier} (${profile.subscriberName})`;
+      document.getElementById("uiBucketA").textContent = `${profile.bucketA.toFixed(2)} K`;
+      document.getElementById("uiBucketAInr").textContent = `₹${(profile.bucketA * rateINR).toFixed(2)} operational value`;
+      document.getElementById("uiBucketB").textContent = `${profile.bucketB.toFixed(2)} K`;
+    }
+
+    // Populate GRL Property Dropdown (Only Immovable Property assets not acquired by THRINC000)
+    const select = document.getElementById("grlPropSelect");
+    const props = getGrlAssets().filter(a => a.category === "Immovable Property" && a.status !== "ACQUIRED_BY_PINALEAF");
+    select.innerHTML = `<option value="">-- Select Immovable Property in GRL (${props.length} available) --</option>`;
+    props.forEach(prop => {
+      const opt = document.createElement("option");
+      opt.value = prop.assetId;
+      opt.textContent = `${prop.assetId} • ${prop.name} (${prop.allocatedKine.toFixed(2)} K)`;
+      select.appendChild(opt);
+    });
+
+    renderPropAds();
+  }
+
+  // === PUBLISH PROPERTY AD (BUCKET A ONLY -> MASTER BUCKET MB-01) ===
+  document.getElementById("propForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const profile = getProfile();
+    if (!profile) {
+      showAlert("error", "No active subscriber vault found. Activate your subscription or click 'Load Demo Subscriber & GRL Property' to test.");
+      return;
+    }
+
+    const assetId = document.getElementById("grlPropSelect").value;
+    const asset = getGrlAssets().find(a => a.assetId === assetId && a.category === "Immovable Property");
+    if (!asset) {
+      showAlert("error", "GRL Gate Failed: Property must be registered under 'Immovable Property' in asset-ledger.html first.");
+      return;
+    }
+
+    const role = document.getElementById("advertiserRole").value;
+    const reraRaw = document.getElementById("reraNumber").value.trim();
+    if (role !== "Individual Owner" && reraRaw.length < 5) {
+      showAlert("error", "RERA Compliance Error: Builders and Real Estate Agents must enter a valid State RERA Registration Number.");
+      return;
+    }
+    const reraDisplay = reraRaw || "Exempt – Individual Owner Resale";
+
+    // Enforce Bucket A-only spend rule
+    if (profile.bucketA < selectedPlan.feeKine) {
+      showAlert("error", `Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). Required: ${selectedPlan.feeKine.toFixed(2)} K. (Bucket B cannot be spent directly.)`);
+      return;
+    }
+
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + selectedPlan.days * 86400000).toISOString();
+
+    // 1. Deduct from Subscriber Bucket A
+    profile.bucketA = +(profile.bucketA - selectedPlan.feeKine).toFixed(2);
+    saveProfile(profile);
+
+    // 2. Build Property Ad & Master Treasury MB-01 Inflow Record
+    const masterLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
+    const prevHash = masterLog.length ? masterLog[masterLog.length - 1].txHash : "0".repeat(64);
+    const propAdId = `PROP-${now.getTime().toString(36).toUpperCase()}`;
+
+    const rawPayload = JSON.stringify({
+      propAdId,
+      assetId: asset.assetId,
+      advertiserNode: profile.nodeIndex,
+      role,
+      reraDisplay,
+      plan: selectedPlan.code,
+      feeKine: selectedPlan.feeKine,
+      fyLabel,
+      rateINR,
+      timestamp: now.toISOString(),
+      prevHash
+    });
+    const txHash = await sha256Hex(rawPayload);
+
+    const newPropAd = {
+      propAdId,
+      assetId: asset.assetId,
+      sellerNode: profile.nodeIndex,
+      title: document.getElementById("propTitle").value.trim(),
+      propType: document.getElementById("propType").value,
+      advertiserRole: role,
+      reraNumber: reraDisplay,
+      areaSpec: document.getElementById("areaSpec").value.trim(),
+      surveyRef: document.getElementById("surveyRef").value.trim(),
+      askingPriceInr: Number(document.getElementById("askingPriceInr").value),
+      location: document.getElementById("propLocation").value.trim(),
+      phone: document.getElementById("ownerPhone").value.replace(/\D/g, ""),
+      notes: document.getElementById("propNotes").value.trim(),
+      planCode: selectedPlan.code,
+      feeKine: selectedPlan.feeKine,
+      publishedAt: now.toISOString(),
+      expiresAt,
+      txHash
+    };
+
+    const propAds = getPropAds();
+    propAds.unshift(newPropAd);
+    localStorage.setItem(STORAGE_KEYS.PROP_ADS, JSON.stringify(propAds));
+
+    // 3. Record Pinaleaf Master Bucket MB-01 Inflow
+    const mb01Entry = {
+      timestampUTC: now.toISOString(),
+      masterNode: MASTER_NODE_ID,
+      subAccount: "MB-01",
+      direction: "INFLOW",
+      eventType: "PROP_AD_FEE",
+      counterpartyNode: profile.nodeIndex,
+      referenceId: propAdId,
+      kineAmount: selectedPlan.feeKine,
+      fyLabel,
+      fyRateINR: rateINR,
+      sacCode: "998361",
+      prevHash,
+      txHash
+    };
+    masterLog.push(mb01Entry);
+    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(masterLog));
+
+    // 4. Relay to Google Sheets Kinepool_Master_Ledger
+    if (GAS_RELAY_URL.startsWith("https://")) {
+      fetch(GAS_RELAY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "PROP_AD_PUBLISHED", propertyAd: newPropAd, masterBucketEntry: mb01Entry })
+      }).catch(() => {});
+    }
+
+    e.target.reset();
+    toggleReraRequirement();
+    showAlert("success", `Published ${propAdId}! Deducted ${selectedPlan.feeKine.toFixed(2)} K from Bucket A → Pinaleaf Master Bucket MB-01. Hash: ${txHash.slice(0, 14)}...`);
+    refreshUI();
+  });
+
+  // === RENDER PROPERTY DIRECTORY ===
+  function renderPropAds() {
+    const list = document.getElementById("propList");
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const typeFilter = document.getElementById("typeFilter").value;
+    const now = Date.now();
+
+    const ads = getPropAds().filter(ad => {
+      if (new Date(ad.expiresAt).getTime() < now) return false;
+      if (typeFilter !== "ALL" && ad.propType !== typeFilter) return false;
+      if (query && !(`${ad.title} ${ad.assetId} ${ad.location} ${ad.reraNumber} ${ad.surveyRef}`.toLowerCase().includes(query))) return false;
+      return true;
+    });
+
+    const rankWeight = { "PROP-PRO": 3, "PROP-PLUS": 2, "PROP-BASIC": 1 };
+    ads.sort((a, b) => (rankWeight[b.planCode] || 0) - (rankWeight[a.planCode] || 0));
+
+    if (!ads.length) {
+      list.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">No active property classifieds match your filter. Register an immovable property in GRL and publish a listing!</p>`;
+      return;
+    }
+
+    list.innerHTML = ads.map(ad => {
+      const tierClass = ad.planCode === "PROP-PRO" ? "pro" : (ad.planCode === "PROP-PLUS" ? "plus" : "");
+      const waText = encodeURIComponent(`Hello, I saw your GRL-Verified Property Classified "${ad.title}" (GRL ID: ${ad.assetId}, Location: ${ad.location}) listed at ₹${ad.askingPriceInr.toLocaleString("en-IN")}. Please share more details.`);
+      return `
+        <div class="prop-card ${tierClass}">
+          <div class="badge-row">
+            <span class="badge grl">GRL Property ID: ${ad.assetId}</span>
+            <span class="badge rera">RERA: ${escapeHtml(ad.reraNumber)}</span>
+            <span class="badge">${escapeHtml(ad.propType)}</span>
+            ${ad.planCode === "PROP-PRO" ? `<span class="badge gold">★ 90-Day Project Spotlight</span>` : ""}
+            ${ad.planCode === "PROP-PLUS" ? `<span class="badge rera">◆ District Highlight</span>` : ""}
+          </div>
+          <h3>${escapeHtml(ad.title)}</h3>
+          <div class="prop-meta">📍 ${escapeHtml(ad.location)} • Role: ${escapeHtml(ad.advertiserRole)} • Node: ${ad.sellerNode}</div>
+          <div class="prop-specs">
+            <span><strong>Area:</strong> ${escapeHtml(ad.areaSpec)}</span>
+            <span><strong>Registry Ref:</strong> ${escapeHtml(ad.surveyRef)}</span>
+          </div>
+          <div class="prop-price">₹${ad.askingPriceInr.toLocaleString("en-IN")} <span style="font-size:0.75rem; font-weight:400; color:var(--muted);">(Direct Owner/Builder Inquiry • 0% Brokerage)</span></div>
+          ${ad.notes ? `<p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:0.65rem;">${escapeHtml(ad.notes)}</p>` : ""}
+          <div class="prop-footer">
+            <span style="color:var(--muted);">Listing ID: ${ad.propAdId} • Valid till ${new Date(ad.expiresAt).toLocaleDateString("en-IN")}</span>
+            <a class="wa-btn" href="https://wa.me/${ad.phone}?text=${waText}" target="_blank" rel="noopener">Direct WhatsApp Inquiry</a>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // === DEMO PROPERTY VAULT SEEDER ===
+  function seedDemoPropertyVault() {
+    saveProfile({
+      nodeIndex: "IND32THR0042",
+      subscriberName: "Thrissur Digital Hub",
+      tier: "SUB-03",
+      bucketA: 25.00,
+      bucketB: 1450.00
+    });
+    const assets = getGrlAssets();
+    if (!assets.some(a => a.assetId === "KUTS12-PROP-0408")) {
+      assets.push({
+        assetId: "KUTS12-PROP-0408",
+        name: "12 Cent Residential Plot - Kanimangalam, Thrissur",
+        category: "Immovable Property",
+        allocatedKine: 1200.00,
+        status: "ACTIVE"
+      });
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+    }
+    showAlert("success", "Demo property vault loaded (Bucket A: 25.00 K, Bucket B: 1,450.00 K, GRL Property: KUTS12-PROP-0408).");
+    refreshUI();
+  }
+
+  refreshUI();
+</script>
+</body>
+</html>

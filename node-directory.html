@@ -1,538 +1,517 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Node Directory, Agreement Generator & Minter • Kinepool (KUTS Rev 8.2)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Kinepool Node Directory & Commission Engine | Origin Node THRINC000</title>
+  <script src="kinepool-engine.js"></script>
   <style>
-    :root { --bg-void: #060913; --border-glow: rgba(56, 189, 248, 0.18); }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-void);
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 80%, rgba(16, 185, 129, 0.07), transparent 38%);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
     }
-    .font-mono-kuts { font-family: 'JetBrains Mono', monospace; }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-glow);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
     }
-    .glass-card-subtle {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--blue); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
     }
-    @media print {
-      body * { visibility: hidden; }
-      #printable-agreement-sheet, #printable-agreement-sheet * { visibility: visible; }
-      #printable-agreement-sheet {
-        position: fixed; inset: 0; background: #ffffff !important; color: #0f172a !important;
-        padding: 36px; border: none !important; box-shadow: none !important; overflow: visible !important;
-      }
-      .no-print { display: none !important; }
+    .nav-links a.active { border-color: var(--blue); color: var(--blue); }
+    .container { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem; }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .green { color: var(--accent); }
+    .gold { color: var(--gold); }
+    .blue { color: var(--blue); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .grid-2 .panel { margin-bottom: 0; }
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.28rem; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.58rem 0.75rem;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+    .btn {
+      padding: 0.68rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-blue { background: var(--blue); color: #082f49; }
+    .btn-blue:hover { background: #0ea5e9; }
+    .btn-green { background: var(--accent); color: #042f2e; }
+    .btn-green:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      padding: 0.48rem;
+    }
+    .result-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.32rem 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.52rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .badge.blue { border-color: var(--blue); color: var(--blue); }
+    .badge.green { border-color: var(--accent); color: var(--accent); }
+    .badge.gold { border-color: var(--gold); color: var(--gold); }
+    .alert {
+      padding: 0.72rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 0.9rem;
+      display: none;
+    }
+    .alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; display: block; }
+    .alert.success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent); color: #6ee7b7; display: block; }
+    .disclaimer {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<body>
 
-  <!-- Global Navigation Header (Identical across all 3 pages) -->
-  <header class="sticky top-0 z-40 border-b border-sky-400/15 bg-[#060913]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3 group" title="Return to Home Dashboard">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/25 to-emerald-500/20 border border-sky-400/30 flex items-center justify-center group-hover:border-sky-400 transition">
-          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition">KINEPOOL</span>
-            <span translate="no" class="font-mono-kuts text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">KUTS REV 8.2</span>
-          </div>
-          <p class="text-xs text-slate-400">
-            <span data-i18n="header.subtitle">Global Resource Ledger</span> •
-            <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span>
-          </p>
-        </div>
-      </a>
+<header>
+  <div class="brand">
+    <h1>Kinepool Partner Node Directory & Commission Engine</h1>
+    <p>AA-to-GG Operational Hierarchy • Origin Node: THRINC000 (Pinaleaf Advancements LLP, Thrissur)</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="asset-ledger.html">GRL Asset Ledger</a>
+    <a href="marketplace.html">Marketplace Ads</a>
+    <a href="property-classifieds.html">Property Classifieds</a>
+    <a href="node-directory.html" class="active">Node Directory</a>
+    <a href="master-bucket-admin.html">Master Bucket Admin</a>
+  </nav>
+</header>
 
-      <nav class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-        <a href="index.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.dashboard">
-          Dashboard & Wallet
-        </a>
-        <a href="asset-ledger.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition" data-i18n="nav.assetLedger">
-          Asset Ledger
-        </a>
-        <a href="node-directory.html" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium" data-i18n="nav.nodeDirectory">
-          Node & Minter
-        </a>
-      </nav>
-
-      <div class="flex items-center gap-2.5">
-        <select id="lang-selector" aria-label="Language" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-sky-400">
-          <option value="en">English (Official)</option>
-          <option value="ml">മലയാളം (Malayalam)</option>
-          <option value="hi">हिन्दी (Hindi)</option>
-          <option value="zh">中文 (Chinese)</option>
-          <option value="es">Español (Spanish)</option>
-          <option value="ar">العربية (Arabic)</option>
-          <option value="fr">Français (French)</option>
-          <option value="bn">বাংলা (Bengali)</option>
-          <option value="pt">Português (Portuguese)</option>
-          <option value="id">Bahasa Indonesia</option>
-          <option value="ur">اردو (Urdu)</option>
-          <option value="ru">Русский (Russian)</option>
-          <option value="de">Deutsch (German)</option>
-          <option value="ja">日本語 (Japanese)</option>
-          <option value="pcm">Nigerian Pidgin</option>
-        </select>
-
-        <button id="btn-backup-vault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-100 transition">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span data-i18n="header.backupVault">Backup Vault</span>
-        </button>
-      </div>
+<div class="container">
+  <!-- Live Tariff & Commission Pool Summary -->
+  <div class="status-strip">
+    <div class="stat-card">
+      <div class="label">Master Origin Node</div>
+      <div class="val gold">THRINC000</div>
+      <div class="sub">Kanimangalam HQ, Thrissur, Kerala</div>
     </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
-    <!-- Flat-Root Brand Hero Banner -->
-    <div class="glass-card rounded-2xl overflow-hidden border-sky-400/20">
-      <img src="pinaleaf-banner.png" alt="Pinaleaf Advancements LLP • Kinepool Global Resource Ledger"
-           onerror="this.parentElement.style.display='none'"
-           class="w-full h-auto aspect-[21/9] object-contain bg-[#060913]" />
+    <div class="stat-card">
+      <div class="label">Active Indian Kine Tariff</div>
+      <div class="val green" id="uiFyRate">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
     </div>
-
-    <!-- Module 1: 12-Digit Node Index Builder & Pan-India PPN Routing -->
-    <section class="glass-card rounded-2xl p-6 space-y-6">
-      <div class="border-b border-slate-800 pb-4">
-        <h1 class="text-lg sm:text-xl font-bold text-white" data-i18n="node.pageTitle">
-          Node Directory, Agreement Generator & THRINC000 Minter
-        </h1>
-        <p class="text-xs text-slate-400 mt-0.5" data-i18n="node.pageSub">
-          Construct 12-Digit Node Indexes, generate Service Partnership Agreements (min. 2 active subscribers), and mint signed Category 12 Vouchers.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-4">
-          <h2 class="text-sm font-semibold text-sky-300 uppercase tracking-wider">1. 12-Digit Node Index Builder (GG-PP-SS-RR-AA-UU)</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-            <div>
-              <label class="block text-slate-400 mb-1">GG • Global Anchor</label>
-              <select id="nb-gg" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white">
-                <option value="01">01 • South Asia (India)</option>
-                <option value="02">02 • Middle East / GCC</option>
-                <option value="03">03 • Europe / UK</option>
-                <option value="04">04 • Americas</option>
-                <option value="05">05 • Asia-Pacific</option>
-                <option value="06">06 • Africa</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">PP • Primary Production Node</label>
-              <select id="nb-pp" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white">
-                <option value="01">01 • Thrissur / Kochi (THRINC000)</option>
-                <option value="02">02 • Chennai (Southern Zone)</option>
-                <option value="03">03 • Hyderabad (Deccan Zone)</option>
-                <option value="04">04 • Pune (Western Zone)</option>
-                <option value="05">05 • Ahmedabad (North-West Zone)</option>
-                <option value="06">06 • Kolkata (Eastern / NE Zone)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">SS • Secondary / State (01–99)</label>
-              <input id="nb-ss" type="text" maxlength="2" value="01" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">RR • Regional Node (00–99)</label>
-              <input id="nb-rr" type="text" maxlength="2" value="01" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">AA • Associate Node (00–99)</label>
-              <input id="nb-aa" type="text" maxlength="2" value="01" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">UU • Subscriber Unit (00–99)</label>
-              <input id="nb-uu" type="text" maxlength="2" value="01" class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-            </div>
-          </div>
-        </div>
-
-        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
-          <div>
-            <span class="text-[11px] uppercase tracking-wider text-slate-400">Constructed KUTS Node Index</span>
-            <div id="nb-output" translate="no" class="font-mono-kuts text-2xl font-bold text-emerald-400 mt-1">01-01-01-01-01-01</div>
-            <p id="nb-role-label" class="text-xs text-sky-300 mt-1">Role: Subscriber Unit (UU) under Associate 01</p>
-          </div>
-          <button id="btn-copy-node-index" type="button" class="w-full py-2 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition">
-            Copy Node Index
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Module 2: Service Partnership Agreement Generator (Min. 2 Active Subscribers Gate) -->
-    <section class="glass-card rounded-2xl p-6 space-y-6 border-emerald-400/25">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">2. Regional / Associate Partner Service Agreement Generator</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Requires a minimum of <strong class="text-emerald-400">2 active verified subscribers</strong> onboarded under your Partner Node Index (Up to 30% Subscription Commission • Up to 10% Works & Sales Bonus).
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="agr-gate-badge" translate="no" class="font-mono-kuts text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
-            0 / 2 Subscribers Verified
-          </span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Qualifying Subscribers & Partner Details -->
-        <div class="lg:col-span-2 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Partner Legal / Business Name</label>
-              <input id="agr-partner-name" type="text" placeholder="Full Name as on PAN / Entity"
-                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Partner Designation & Node Index</label>
-              <div class="grid grid-cols-2 gap-2">
-                <select id="agr-partner-role" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white">
-                  <option value="Associate Node (AA)">Associate Node (AA)</option>
-                  <option value="Regional Node Partner (RR)">Regional Node (RR)</option>
-                </select>
-                <input id="agr-partner-node" type="text" translate="no" placeholder="01-01-01-01-01-00"
-                  class="font-mono-kuts rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-emerald-300" />
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">PAN Number (For TDS 194H)</label>
-              <input id="agr-pan" type="text" maxlength="10" translate="no" placeholder="ABCDE1234F"
-                class="font-mono-kuts uppercase w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Bank Account & IFSC (INR Payout)</label>
-              <input id="agr-bank" type="text" translate="no" placeholder="A/C No • SBIN0001234"
-                class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">District, State & PIN</label>
-              <input id="agr-address" type="text" placeholder="Thrissur, Kerala 680001"
-                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
-            </div>
-          </div>
-
-          <!-- Two Qualifying Subscribers Input -->
-          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-4 space-y-3">
-            <div class="text-xs font-semibold text-sky-300">Qualifying Active Subscribers (Minimum 2 Required to Unlock Agreement)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Subscriber #1 Node Index & Voucher Serial</label>
-                <input id="agr-sub-1" type="text" translate="no" placeholder="01-01-01-01-01-01 | KUTS12-SUB-..."
-                  class="font-mono-kuts w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-emerald-300" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Subscriber #2 Node Index & Voucher Serial</label>
-                <input id="agr-sub-2" type="text" translate="no" placeholder="01-01-01-01-01-02 | KUTS12-SUB-..."
-                  class="font-mono-kuts w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-emerald-300" />
-              </div>
-            </div>
-          </div>
-
-          <div id="agr-error-box" class="hidden rounded-lg bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 text-xs text-rose-200"></div>
-
-          <button id="btn-generate-agreement" type="button" disabled
-            class="px-5 py-2.5 rounded-lg bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
-            Generate & Preview Partnership Agreement
-          </button>
-        </div>
-
-        <!-- Partner Payout Summary Box -->
-        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-5 space-y-3 text-xs">
-          <h3 class="font-bold text-white text-sm">Rev 2.1 Partner Compensation Policy</h3>
-          <ul class="space-y-2 text-slate-300 leading-relaxed">
-            <li>• <strong class="text-emerald-400">Up to 30% Direct Commission</strong> on annual subscription onboarding (`SUB-01` to `SUB-05`), calculated on Base Fee excl. 18% GST.</li>
-            <li>• <strong class="text-sky-400">Up to 10% Performance Bonus</strong> on all other works, Bucket A top-ups, and central-billed service sales (calculated on cash-realized Bucket A base).</li>
-            <li>• <strong class="text-amber-300">100% INR Bank Settlement</strong> via NEFT/IMPS/UPI after invoice realization (TDS u/s 194H applicable).</li>
-            <li>• <strong class="text-slate-200">2-Subscriber Gate:</strong> Agreement activates only after onboarding ≥ 2 valid subscribers.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Module 3: Passphrase-Protected THRINC000 Admin Voucher Minter -->
-    <section class="glass-card rounded-2xl p-6 space-y-5 border-sky-400/25">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">3. THRINC000 Master Origin • Category 12 Voucher Minter</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Principal Issuer Console for Pinaleaf Advancements LLP (`THRINC000`) to issue Subscription (`SUB-01`–`SUB-05`) and Bucket A Top-Up Vouchers.
-          </p>
-        </div>
-        <span translate="no" class="font-mono-kuts text-xs px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">
-          CATEGORY 12 ISSUER
-        </span>
-      </div>
-
-      <form id="form-admin-minter" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">THRINC000 Admin Passphrase</label>
-          <input id="minter-passphrase" type="password" required placeholder="Enter issuer passphrase"
-            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Voucher Type</label>
-          <select id="minter-kind" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">
-            <option value="SUBSCRIPTION">Subscription Activation (SUB-01–05)</option>
-            <option value="TOPUP">Bucket A Kine/Flux Top-Up</option>
-          </select>
-        </div>
-        <div id="minter-tier-wrap">
-          <label class="block text-xs text-slate-300 mb-1">Subscription Tier</label>
-          <select id="minter-tier" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">
-            <option value="SUB-01">SUB-01 • ₹472 (209 Flux)</option>
-            <option value="SUB-02">SUB-02 • ₹2,360 (1,045 Flux)</option>
-            <option value="SUB-03">SUB-03 • ₹5,900 (2,612 Flux)</option>
-            <option value="SUB-04">SUB-04 • ₹14,160 (6,268 Flux)</option>
-            <option value="SUB-05">SUB-05 • ₹29,500 (13,059 Flux)</option>
-          </select>
-        </div>
-        <div id="minter-flux-wrap" class="hidden">
-          <label class="block text-xs text-slate-300 mb-1">Bucket A Net Flux Credit</label>
-          <input id="minter-flux" type="number" min="10" step="1" value="500"
-            class="font-mono-kuts w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-emerald-300" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Recipient / Invoice Ref</label>
-          <input id="minter-note" type="text" placeholder="e.g., INV-2026-091"
-            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
-        </div>
-        <div>
-          <button type="submit" class="w-full py-2 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">
-            Mint Category 12 Voucher
-          </button>
-        </div>
-      </form>
-
-      <div id="minter-output-box" class="hidden rounded-xl bg-slate-950 border border-emerald-500/35 p-4 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-emerald-400">Signed Category 12 Voucher Ready (Share with Subscriber)</span>
-          <button id="btn-copy-voucher" type="button" class="px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-semibold">
-            Copy Voucher Token
-          </button>
-        </div>
-        <pre id="minter-token-display" translate="no" class="font-mono-kuts text-[11px] text-sky-200 overflow-x-auto whitespace-pre-wrap break-all"></pre>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Printable Partnership Agreement Modal -->
-  <div id="modal-agreement" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div id="printable-agreement-sheet" class="glass-card rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-4 border-emerald-400/40 my-8 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between border-b border-slate-700 pb-4">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Pinaleaf Advancements LLP • Master Origin THRINC000</span>
-          <h3 class="text-xl font-bold mt-1">SERVICE PARTNERSHIP AGREEMENT</h3>
-          <p id="agr-doc-meta" translate="no" class="font-mono-kuts text-[11px] opacity-80 mt-0.5"></p>
-        </div>
-        <button id="btn-close-agr" type="button" class="no-print text-slate-400 hover:text-white text-xl">&times;</button>
-      </div>
-
-      <div id="agr-doc-content" class="text-xs leading-relaxed space-y-3"></div>
-
-      <div class="no-print flex justify-end gap-3 pt-4 border-t border-slate-800">
-        <button id="btn-close-agr-footer" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold">
-          Print / Save PDF Agreement
-        </button>
-      </div>
+    <div class="stat-card">
+      <div class="label">Total Partner Commission Pool</div>
+      <div class="val blue">30.0%</div>
+      <div class="sub">Calculated strictly on paid INR base</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Upfront Franchise Fee</div>
+      <div class="val green">₹0.00</div>
+      <div class="sub">Zero-investment bootstrapped node model</div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 mt-12 py-6 px-4 text-center text-xs text-slate-400 space-y-1">
-    <p><strong class="text-slate-200">Pinaleaf Advancements LLP</strong> • Master Origin Node <span translate="no" class="font-mono-kuts text-emerald-400">THRINC000</span> (Kanimangalam, Thrissur, Kerala 680027)</p>
-    <p translate="no" class="font-mono-kuts text-[11px] text-slate-500">+91 62385 12583 • pinaleaf@outlook.com • Zero-DB Static & IPFS Hash-Chained Ledger (KUTS Rev 8.2)</p>
-  </footer>
+  <!-- AA-to-GG Node Hierarchy Table -->
+  <div class="panel">
+    <h2>
+      <span>1. Pinaleaf & Kinepool Sales / Operations Node Hierarchy (AA → GG)</span>
+      <span class="badge blue">Anchored to THRINC000</span>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Node Code</th>
+            <th>Operational Tier</th>
+            <th>Jurisdiction / Scope</th>
+            <th>Commission Share</th>
+            <th>INR Payout per 10 K Top-Up (<span id="tblFyTag">FY26-27</span>)</th>
+            <th>Core Responsibility</th>
+          </tr>
+        </thead>
+        <tbody id="hierarchyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
 
-  <script src="kinepool-i18n.js"></script>
-  <script src="kinepool-engine.js"></script>
-  <script>
-    (function () {
-      'use strict';
+  <div class="grid-2">
+    <!-- Left Column: 12-Digit Node Index Lookup & Generator -->
+    <div class="panel">
+      <h2>
+        <span>2. 12-Digit Node Index Lookup & Validator</span>
+        <span class="badge">CC-SS-DDD-TT-NNN</span>
+      </h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
+        Decode any 12-character Kinepool Node Index or verify regional routing across India's 28 states & 8 UTs.
+      </p>
 
-      function updateNodeBuilder() {
-        const pad2 = v => String(v || '00').replace(/\D/g, '').padStart(2, '0').slice(-2);
-        const gg = pad2(document.getElementById('nb-gg').value);
-        const pp = pad2(document.getElementById('nb-pp').value);
-        const ss = pad2(document.getElementById('nb-ss').value);
-        const rr = pad2(document.getElementById('nb-rr').value);
-        const aa = pad2(document.getElementById('nb-aa').value);
-        const uu = pad2(document.getElementById('nb-uu').value);
-        const full = [gg, pp, ss, rr, aa, uu].join('-');
-        document.getElementById('nb-output').textContent = full;
+      <div class="form-group">
+        <label for="nodeLookupInput">Enter 12-Digit Node Index</label>
+        <input type="text" id="nodeLookupInput" maxlength="12" placeholder="e.g., IN32THRAA042 or IN29BLRRR007" oninput="decodeNodeIndex()" />
+      </div>
 
-        let role = 'Subscriber Unit (UU)';
-        if (uu === '00' && aa !== '00') role = 'Associate Node Operator (AA)';
-        else if (uu === '00' && aa === '00' && rr !== '00') role = 'Regional Node Partner (RR)';
-        else if (uu === '00' && aa === '00' && rr === '00' && ss !== '00') role = 'Secondary / State Node (SS)';
-        else if (uu === '00' && aa === '00' && rr === '00' && ss === '00') role = 'Primary Production Node (PP)';
-        document.getElementById('nb-role-label').textContent = 'Role: ' + role;
-      }
+      <div class="form-row">
+        <button type="button" class="btn btn-outline" onclick="loadSampleNode('IN32THRAA042')">Sample: Thrissur AA</button>
+        <button type="button" class="btn btn-outline" onclick="loadSampleNode('IN27PUNRR009')">Sample: Pune RR</button>
+      </div>
 
-      function checkSubscriberEligibility() {
-        const s1 = (document.getElementById('agr-sub-1').value || '').trim();
-        const s2 = (document.getElementById('agr-sub-2').value || '').trim();
-        const valid1 = /^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}/.test(s1);
-        const valid2 = /^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}/.test(s2) && s2.slice(0, 17) !== s1.slice(0, 17);
-        const count = (valid1 ? 1 : 0) + (valid2 ? 1 : 0);
+      <div class="result-box" id="nodeDecodeOutput">
+        <div class="kv-row"><span style="color:var(--muted);">Status:</span><span>Enter a 12-character Node Index above to inspect structure.</span></div>
+      </div>
+    </div>
 
-        const badge = document.getElementById('agr-gate-badge');
-        const btn = document.getElementById('btn-generate-agreement');
-        badge.textContent = count + ' / 2 Subscribers Verified';
-        if (count >= 2) {
-          badge.className = 'font-mono-kuts text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
-          btn.disabled = false;
-        } else {
-          badge.className = 'font-mono-kuts text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30';
-          btn.disabled = true;
-        }
-      }
+    <!-- Right Column: 30% Commission Split Calculator -->
+    <div class="panel">
+      <h2>
+        <span>3. 30% Partner Commission Split Calculator</span>
+        <span class="badge green">₹170 + 6% FY Formula</span>
+      </h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
+        Partner commissions apply exclusively to <strong>fresh INR-paid Category 12 Bucket A Top-Ups</strong> (never on unlocked Bucket B match credits).
+      </p>
 
-      document.addEventListener('DOMContentLoaded', function () {
-        const langSelect = document.getElementById('lang-selector');
-        const savedLang = localStorage.getItem('kinepool_lang') || 'en';
-        langSelect.value = savedLang;
-        if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(savedLang);
-        langSelect.addEventListener('change', function (e) {
-          localStorage.setItem('kinepool_lang', e.target.value);
-          if (window.KINEPOOL_I18N) window.KINEPOOL_I18N.applyLanguage(e.target.value);
-        });
+      <div class="form-row">
+        <div class="form-group">
+          <label for="calcKineUnits">Subscriber Top-Up Quantity (Kine)</label>
+          <input type="number" id="calcKineUnits" min="1" step="1" value="10" oninput="recalculateCommissions()" />
+        </div>
+        <div class="form-group">
+          <label for="calcFySelect">Financial Year Tariff Schedule</label>
+          <select id="calcFySelect" onchange="recalculateCommissions()">
+            <option value="0">FY 2026–27 (₹170.00 / K)</option>
+            <option value="1">FY 2027–28 (₹180.20 / K)</option>
+            <option value="2">FY 2028–29 (₹191.01 / K)</option>
+            <option value="3">FY 2029–30 (₹202.47 / K)</option>
+            <option value="4">FY 2030–31 (₹214.62 / K)</option>
+          </select>
+        </div>
+      </div>
 
-        document.getElementById('btn-backup-vault').addEventListener('click', function () {
-          window.KinepoolEngine.exportVaultSnapshot();
-        });
+      <div class="result-box" id="commissionResultBox"></div>
+    </div>
+  </div>
 
-        ['nb-gg', 'nb-pp', 'nb-ss', 'nb-rr', 'nb-aa', 'nb-uu'].forEach(function (id) {
-          document.getElementById(id).addEventListener('input', updateNodeBuilder);
-          document.getElementById(id).addEventListener('change', updateNodeBuilder);
-        });
-        updateNodeBuilder();
+  <!-- Node Onboarding & Payout Inquiry Form -> THRINC000 -->
+  <div class="panel">
+    <h2>
+      <span>4. Node Operator Application & THRINC000 Routing Desk</span>
+      <span class="badge gold">Direct Relay to Kinepool_Master_Ledger</span>
+    </h2>
+    <div id="nodeAlert" class="alert"></div>
 
-        document.getElementById('btn-copy-node-index').addEventListener('click', function () {
-          const val = document.getElementById('nb-output').textContent;
-          navigator.clipboard && navigator.clipboard.writeText(val);
-        });
+    <form id="nodeInquiryForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="applicantName">Applicant / Business Name</label>
+          <input type="text" id="applicantName" placeholder="e.g., Kochi Digital Services" required />
+        </div>
+        <div class="form-group">
+          <label for="applicantPhone">WhatsApp / Contact Number</label>
+          <input type="tel" id="applicantPhone" placeholder="e.g., +91 98765 43210" required />
+        </div>
+      </div>
 
-        // Pre-fill qualifying subscribers if active vault has boundSubscribers
-        const activeState = window.KinepoolEngine.getActiveState();
-        if (activeState) {
-          document.getElementById('agr-partner-name').value = activeState.holderName || '';
-          document.getElementById('agr-partner-node').value = activeState.nodeIndex || '';
-          if (activeState.boundSubscribers && activeState.boundSubscribers.length >= 2) {
-            document.getElementById('agr-sub-1').value = activeState.boundSubscribers[0];
-            document.getElementById('agr-sub-2').value = activeState.boundSubscribers[1];
-          }
-        }
-        ['agr-sub-1', 'agr-sub-2'].forEach(function (id) {
-          document.getElementById(id).addEventListener('input', checkSubscriberEligibility);
-        });
-        checkSubscriberEligibility();
+      <div class="form-row">
+        <div class="form-group">
+          <label for="desiredRole">Requested Node Tier</label>
+          <select id="desiredRole" required>
+            <option value="AA">AA — Associate Node (15.0% Commission • Local / Taluk)</option>
+            <option value="RR">RR — Regional Node Partner (5.0% Commission • District)</option>
+            <option value="RR+">RR+ — Senior Regional Node (3.5% Commission • Multi-District)</option>
+            <option value="SS">SS — State Coordinator Node (2.5% Commission • State / UT)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="applicantDistrict">District, State & PIN Code</label>
+          <input type="text" id="applicantDistrict" placeholder="e.g., Ernakulam, Kerala - 682001" required />
+        </div>
+      </div>
 
-        document.getElementById('btn-generate-agreement').addEventListener('click', async function () {
-          const errBox = document.getElementById('agr-error-box');
-          errBox.classList.add('hidden');
-          const pName = document.getElementById('agr-partner-name').value.trim();
-          const pRole = document.getElementById('agr-partner-role').value;
-          const pNode = document.getElementById('agr-partner-node').value.trim();
-          const pPan = document.getElementById('agr-pan').value.trim().toUpperCase();
-          const pBank = document.getElementById('agr-bank').value.trim();
-          const pAddr = document.getElementById('agr-address').value.trim();
-          const s1 = document.getElementById('agr-sub-1').value.trim();
-          const s2 = document.getElementById('agr-sub-2').value.trim();
+      <div class="form-group">
+        <label for="applicantNotes">Existing Office / Digital Service Capabilities</label>
+        <textarea id="applicantNotes" rows="2" placeholder="Describe your MSME client network, citizen portal services, or local B2B reach."></textarea>
+      </div>
 
-          if (!pName || !/^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/.test(pNode) || !pPan || !pBank || !pAddr) {
-            errBox.textContent = 'Please fill all partner legal details (Name, 12-Digit Node Index, PAN, Bank/IFSC, and Address).';
-            errBox.classList.remove('hidden');
-            return;
-          }
+      <button type="submit" class="btn btn-green">Submit Zero-Investment Node Application to THRINC000</button>
+    </form>
+  </div>
 
-          const kutsTs = window.KinepoolEngine.computeKutsTimestamp(new Date(), 'THR', 1);
-          const agrHash = await window.KinepoolEngine.sha256Hex({ pName, pRole, pNode, pPan, s1, s2, kutsTs });
-          const agrId = 'KUTS-AGR-' + new Date().getUTCFullYear() + '-' + agrHash.slice(0, 6).toUpperCase();
+  <div class="disclaimer">
+    <strong>Partner Governance Notice (THRINC000):</strong> Pinaleaf Advancements LLP operates a zero-franchise-fee, performance-linked partner network across India. Commissions (totaling 30% across AA through GG) are payable strictly upon verified INR realization of subscriber Category 12 Bucket A top-ups and service billings, subject to applicable TDS and GST compliance.
+  </div>
+</div>
 
-          document.getElementById('agr-doc-meta').textContent = 'Ref: ' + agrId + ' • KUTS: ' + kutsTs;
-          document.getElementById('agr-doc-content').innerHTML =
-            '<p>This <strong>Service Partnership Agreement</strong> is executed on <strong>' + new Date().toLocaleDateString('en-IN') +
-            '</strong> between <strong>Pinaleaf Advancements LLP</strong> (Door No. 42/1534, NSC Bank 555 Building, Valiyalukkal, Kanimangalam P.O., Thrissur, Kerala 680027; Master Origin Node <code>THRINC000</code>) and <strong>' +
-            pName + '</strong> (Address: ' + pAddr + '; PAN: <code>' + pPan + '</code>; Bank/IFSC: <code>' + pBank + '</code>), appointed as an authorized <strong>' + pRole + '</strong> under Node Index <code>' + pNode + '</code>.</p>' +
-            '<p><strong>1. Minimum Subscriber Qualification:</strong> Verified active subscriber Node Indexes onboarded under Partner Node <code>' + pNode + '</code>: (1) <code>' + s1 + '</code> and (2) <code>' + s2 + '</code>.</p>' +
-            '<p><strong>2. Compensation & Bonus Cap (Rev 2.1):</strong> The Service Partner shall earn up to <strong>30% direct commission</strong> on annual subscription onboarding (<code>SUB-01</code> to <code>SUB-05</code>, calculated on Base Fee excl. 18% GST) and up to <strong>10% performance bonus</strong> on all other works, Bucket A top-ups, and central-billed service sales (calculated on cash-realized Bucket A base). All payouts are settled in INR via NEFT/IMPS/UPI subject to TDS u/s 194H.</p>' +
-            '<p><strong>3. Closed-Loop & Legal Governance:</strong> Kine/Flux is non-transferable and redeemable solely for Pinaleaf services (100% Bucket A or up to 50% unlocked Bucket B + 50% Bucket A; GST & statutory challans 100% INR). Governed by Indian law with exclusive jurisdiction at Thrissur, Kerala.</p>' +
-            '<div class="p-3 rounded border border-slate-700/70 font-mono-kuts text-[11px]">SHA-256 Agreement Seal: ' + agrHash + '</div>';
+<script>
+  const STATE_CODES = {
+    "07": "Delhi (NCT)", "09": "Uttar Pradesh", "19": "West Bengal", "24": "Gujarat",
+    "27": "Maharashtra", "29": "Karnataka", "32": "Kerala", "33": "Tamil Nadu",
+    "36": "Telangana", "37": "Andhra Pradesh"
+  };
 
-          document.getElementById('modal-agreement').classList.remove('hidden');
-        });
+  const PPN_ROUTING = {
+    "32": "Thrissur / Kochi PPN (THRINC000)",
+    "33": "Chennai PPN",
+    "29": "Hyderabad / Bengaluru PPN",
+    "36": "Hyderabad PPN",
+    "27": "Pune PPN",
+    "24": "Ahmedabad PPN",
+    "19": "Kolkata PPN"
+  };
 
-        ['btn-close-agr', 'btn-close-agr-footer'].forEach(function (id) {
-          document.getElementById(id).addEventListener('click', function () {
-            document.getElementById('modal-agreement').classList.add('hidden');
-          });
-        });
+  const ROLE_META = {
+    "AA": { title: "Associate Node", share: 0.15, scope: "Panchayat / Municipality / Taluk", duty: "Direct MSME onboarding, GRL asset verification & Bucket A top-up facilitation" },
+    "RR": { title: "Regional Node", share: 0.05, scope: "Revenue District", duty: "Supervises Associate Nodes (AA) & district classified directory growth" },
+    "R+": { title: "Senior Regional Node (RR+)", share: 0.035, scope: "Multi-District Cluster", duty: "Cluster quality audits, RERA builder partnerships & regional training" },
+    "SS": { title: "State Node", share: 0.025, scope: "State / Union Territory", duty: "State-level compliance coordination & Regional Node expansion" },
+    "PP": { title: "Primary Production Node", share: 0.02, scope: "Zonal Hub (6 India Zones)", duty: "B2B fulfillment, project reports, publishing & technical back-office" },
+    "GG": { title: "National / Global Node", share: 0.02, scope: "Pan-India & Cross-Border", duty: "National enterprise alliances & international KUTS corridor sync" }
+  };
 
-        // Admin Voucher Minter
-        document.getElementById('minter-kind').addEventListener('change', function (e) {
-          if (e.target.value === 'SUBSCRIPTION') {
-            document.getElementById('minter-tier-wrap').classList.remove('hidden');
-            document.getElementById('minter-flux-wrap').classList.add('hidden');
-          } else {
-            document.getElementById('minter-tier-wrap').classList.add('hidden');
-            document.getElementById('minter-flux-wrap').classList.remove('hidden');
-          }
-        });
+  function getRateForElapsedYears(elapsedFY = 0) {
+    const rate = +(170.00 * Math.pow(1.06, elapsedFY)).toFixed(2);
+    const fyStart = 2026 + elapsedFY;
+    const fyLabel = `FY${String(fyStart).slice(-2)}-${String(fyStart + 1).slice(-2)}`;
+    return { fyLabel, rateINR: rate };
+  }
 
-        document.getElementById('form-admin-minter').addEventListener('submit', async function (e) {
-          e.preventDefault();
-          try {
-            const voucher = await window.KinepoolEngine.mintAdminVoucher({
-              passphrase: document.getElementById('minter-passphrase').value,
-              kind: document.getElementById('minter-kind').value,
-              tierCode: document.getElementById('minter-tier').value,
-              fluxCredit: document.getElementById('minter-flux').value,
-              recipientNote: document.getElementById('minter-note').value
-            });
-            document.getElementById('minter-token-display').textContent = JSON.stringify(voucher, null, 2);
-            document.getElementById('minter-output-box').classList.remove('hidden');
-          } catch (err) {
-            alert(err.message);
-          }
-        });
+  function renderHierarchyTable() {
+    const { fyLabel, rateINR } = window.KinepoolEngine
+      ? window.KinepoolEngine.getCurrentKineRateINR()
+      : getRateForElapsedYears(0);
 
-        document.getElementById('btn-copy-voucher').addEventListener('click', function () {
-          const txt = document.getElementById('minter-token-display').textContent;
-          navigator.clipboard && navigator.clipboard.writeText(txt);
-        });
-      });
-    })();
-  </script>
+    document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+    document.getElementById("tblFyTag").textContent = fyLabel;
+
+    const tenKBaseINR = rateINR * 10;
+    const rows = [
+      { code: "AA", ...ROLE_META["AA"] },
+      { code: "RR", ...ROLE_META["RR"] },
+      { code: "RR+", ...ROLE_META["R+"] },
+      { code: "SS", ...ROLE_META["SS"] },
+      { code: "PP", ...ROLE_META["PP"] },
+      { code: "GG", ...ROLE_META["GG"] }
+    ];
+
+    document.getElementById("hierarchyTableBody").innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="badge blue">${r.code}</span></td>
+        <td><strong>${r.title}</strong></td>
+        <td>${r.scope}</td>
+        <td><strong class="green">${(r.share * 100).toFixed(1)}%</strong></td>
+        <td>₹${(tenKBaseINR * r.share).toFixed(2)}</td>
+        <td style="color:var(--muted);">${r.duty}</td>
+      </tr>
+    `).join("");
+  }
+
+  function loadSampleNode(code) {
+    document.getElementById("nodeLookupInput").value = code;
+    decodeNodeIndex();
+  }
+
+  function decodeNodeIndex() {
+    const raw = document.getElementById("nodeLookupInput").value.trim().toUpperCase();
+    const box = document.getElementById("nodeDecodeOutput");
+
+    if (raw.length !== 12) {
+      box.innerHTML = `<div class="kv-row"><span style="color:var(--muted);">Format Check:</span><span>${raw.length} / 12 characters entered (Format: CC + 2-digit State + 3-letter District + 2-letter Tier + 3-digit Serial)</span></div>`;
+      return;
+    }
+
+    const country = raw.slice(0, 2);
+    const stateCode = raw.slice(2, 4);
+    const districtCode = raw.slice(4, 7);
+    const roleCode = raw.slice(7, 9);
+    const serial = raw.slice(9, 12);
+
+    const stateName = STATE_CODES[stateCode] || `Indian State/UT Code ${stateCode}`;
+    const roleInfo = ROLE_META[roleCode] || { title: "Subscriber / Custom Node", share: 0 };
+    const ppnHub = PPN_ROUTING[stateCode] || "Master Origin Node THRINC000 (Thrissur)";
+
+    box.innerHTML = `
+      <div class="kv-row"><span style="color:var(--muted);">Validated Node Index:</span><strong class="green">${raw}</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Country / Jurisdiction:</span><span>${country === "IN" ? "India (Domestic ₹170 + 6% FY Tariff)" : country}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">State / UT Code (${stateCode}):</span><span>${stateName}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">District Hub Code:</span><span>${districtCode} • Serial #${serial}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">Operational Tier (${roleCode}):</span><strong class="blue">${roleInfo.title} (${(roleInfo.share * 100).toFixed(1)}% Commission)</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Assigned Production Hub:</span><span>${ppnHub}</span></div>
+    `;
+  }
+
+  function recalculateCommissions() {
+    const kineUnits = Math.max(0, Number(document.getElementById("calcKineUnits").value) || 0);
+    const elapsedFY = Number(document.getElementById("calcFySelect").value) || 0;
+    const { fyLabel, rateINR } = getRateForElapsedYears(elapsedFY);
+
+    const paidBaseINR = +(kineUnits * rateINR).toFixed(2);
+    const gstINR = +(paidBaseINR * 0.18).toFixed(2);
+    const totalCollectedINR = +(paidBaseINR + gstINR).toFixed(2);
+    const instantMatchK = +(kineUnits * 0.30).toFixed(2);
+
+    const splits = [
+      { label: "AA — Associate Node (15.0%)", val: +(paidBaseINR * 0.15).toFixed(2) },
+      { label: "RR — Regional Node (5.0%)", val: +(paidBaseINR * 0.05).toFixed(2) },
+      { label: "RR+ — Senior Regional Node (3.5%)", val: +(paidBaseINR * 0.035).toFixed(2) },
+      { label: "SS — State Node (2.5%)", val: +(paidBaseINR * 0.025).toFixed(2) },
+      { label: "PP — Primary Production Node (2.0%)", val: +(paidBaseINR * 0.02).toFixed(2) },
+      { label: "GG — National / Global Node (2.0%)", val: +(paidBaseINR * 0.02).toFixed(2) }
+    ];
+    const totalPool = +(paidBaseINR * 0.30).toFixed(2);
+
+    document.getElementById("commissionResultBox").innerHTML = `
+      <div class="kv-row"><span style="color:var(--muted);">Tariff Rate (${fyLabel}):</span><strong>₹${rateINR.toFixed(2)} / K</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Paid INR Base (${kineUnits} K):</span><strong>₹${paidBaseINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">18% GST + Total Invoice:</span><span>₹${gstINR.toFixed(2)} GST • Total ₹${totalCollectedINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">Subscriber Bucket A Credit:</span><span class="green">${kineUnits.toFixed(2)} K paid + up to ${instantMatchK.toFixed(2)} K from Bucket B</span></div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:0.45rem 0;" />
+      ${splits.map(s => `<div class="kv-row"><span>${s.label}</span><strong>₹${s.val.toFixed(2)}</strong></div>`).join("")}
+      <div class="kv-row" style="margin-top:0.3rem;"><strong class="blue">Total 30% Partner Commission Pool:</strong><strong class="blue">₹${totalPool.toFixed(2)}</strong></div>
+    `;
+  }
+
+  document.getElementById("nodeInquiryForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msgObj = {
+      msgId: `NODE-APP-${Date.now().toString(36).toUpperCase()}`,
+      senderNode: document.getElementById("applicantName").value.trim(),
+      recipientNode: "THRINC000",
+      category: `NODE_APPLICATION_${document.getElementById("desiredRole").value}`,
+      body: `Phone: ${document.getElementById("applicantPhone").value.trim()} | Location: ${document.getElementById("applicantDistrict").value.trim()} | Notes: ${document.getElementById("applicantNotes").value.trim()}`,
+      timestampUTC: new Date().toISOString(),
+      replyText: ""
+    };
+
+    const messages = JSON.parse(localStorage.getItem("kinepool_node_messages") || "[]");
+    messages.unshift(msgObj);
+    localStorage.setItem("kinepool_node_messages", JSON.stringify(messages));
+
+    if (window.KinepoolEngine) {
+      window.KinepoolEngine.relayToGoogleSheets("NODE_MESSAGE_TO_MASTER", { message: msgObj });
+    }
+
+    const alertBox = document.getElementById("nodeAlert");
+    alertBox.className = "alert success";
+    alertBox.textContent = `Application ${msgObj.msgId} logged and dispatched to Origin Node THRINC000 (Pinaleaf Advancements LLP, Thrissur).`;
+    e.target.reset();
+  });
+
+  renderHierarchyTable();
+  recalculateCommissions();
+</script>
 </body>
 </html>

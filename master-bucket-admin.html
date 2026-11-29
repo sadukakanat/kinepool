@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinaleaf Master Bucket Admin | Origin Node THRINC000</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--gold); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .nav-links a.active { border-color: var(--gold); color: var(--gold); }
+    .container { max-width: 1240px; margin: 1.5rem auto; padding: 0 1rem; }
+    .auth-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .auth-controls { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    .auth-controls input {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.48rem 0.75rem;
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .pool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+    }
+    .pool-card .code { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .pool-card .title { font-size: 0.95rem; font-weight: 600; margin-top: 0.15rem; }
+    .pool-card .amount { font-size: 1.55rem; font-weight: 700; margin: 0.35rem 0 0.2rem; }
+    .pool-card .sub { font-size: 0.78rem; color: var(--muted); }
+    .green { color: var(--accent); }
+    .gold { color: var(--gold); }
+    .blue { color: var(--blue); }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.28rem; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.58rem 0.75rem;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    .btn {
+      padding: 0.65rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #1c1917; width: 100%; }
+    .btn-gold:hover { background: #d97706; }
+    .btn-green { background: var(--accent); color: #042f2e; }
+    .btn-blue { background: var(--blue); color: #082f49; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .alert {
+      padding: 0.72rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 0.9rem;
+      display: none;
+    }
+    .alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; display: block; }
+    .alert.success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent); color: #6ee7b7; display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 0.58rem 0.65rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .badge.in { border-color: var(--accent); color: var(--accent); }
+    .badge.out { border-color: var(--gold); color: var(--gold); }
+    .msg-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .msg-body { font-size: 0.86rem; margin-bottom: 0.5rem; }
+    .msg-reply {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      color: #a7f3d0;
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Pinaleaf Master Bucket & Operations Console</h1>
+    <p>Master Origin Node: THRINC000 • Pinaleaf Advancements LLP, Kanimangalam, Thrissur, Kerala</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="asset-ledger.html">GRL Asset Ledger</a>
+    <a href="marketplace.html">Marketplace Ads</a>
+    <a href="property-classifieds.html">Property Classifieds</a>
+    <a href="master-bucket-admin.html" class="active">Master Bucket Admin</a>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Master Origin Node Unlock Bar -->
+  <div class="auth-bar">
+    <div>
+      <strong>Master Control Status:</strong>
+      <span id="authStatusBadge" class="badge out">LOCKED (Read-Only View)</span>
+      <span style="font-size:0.8rem; color:var(--muted); margin-left:0.5rem;" id="fyBanner">FY26-27 Base Tariff: ₹170.00 / K</span>
+    </div>
+    <div class="auth-controls">
+      <input type="password" id="masterPassInput" placeholder="Enter THRINC000 Admin Key" />
+      <button class="btn btn-gold btn-sm" style="width:auto;" onclick="unlockMasterConsole()">Unlock THRINC000</button>
+      <button class="btn btn-outline btn-sm" onclick="verifyHashChain()">Audit SHA-256 Chain</button>
+      <button class="btn btn-outline btn-sm" onclick="seedSampleAdminData()">Seed Test Data</button>
+    </div>
+  </div>
+
+  <div id="globalAlert" class="alert"></div>
+
+  <!-- Pinaleaf Master Bucket Sub-Accounts (MB-01, MB-02, MB-03) -->
+  <div class="pool-grid">
+    <div class="pool-card">
+      <div class="code green">MB-01 • Operational Fee Pool</div>
+      <div class="title">Bucket A Spend & Ad Fee Inflows</div>
+      <div class="amount green" id="balMb01">0.00 K</div>
+      <div class="sub" id="inrMb01">₹0.00 (SAC 998361 / RVE Service Revenue)</div>
+    </div>
+    <div class="pool-card">
+      <div class="code gold">MB-02 • Asset & Buyout Pool</div>
+      <div class="title">Reclaimed Bucket B & Asset Reserve</div>
+      <div class="amount gold" id="balMb02">0.00 K</div>
+      <div class="sub" id="inrMb02">₹0.00 (Asset Buyout Transfers & Expired Reserves)</div>
+    </div>
+    <div class="pool-card">
+      <div class="code blue">MB-03 • Partner & Promo Pool</div>
+      <div class="title">Node Incentives & Promo Allocations</div>
+      <div class="amount blue" id="balMb03">0.00 K</div>
+      <div class="sub" id="inrMb03">₹0.00 (Available for AA / RR / VIP Grants)</div>
+    </div>
+    <div class="pool-card">
+      <div class="code">THRINC000 • Consolidated Master Bucket</div>
+      <div class="title">Total Kine Held by Pinaleaf</div>
+      <div class="amount" id="balTotal">0.00 K</div>
+      <div class="sub" id="inrTotal">₹0.00 combined Master Bucket balance</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: Pinaleaf Asset Buyout Execution -->
+    <div class="panel">
+      <h2>
+        <span>1. Pinaleaf Asset Buyout Execution</span>
+        <span class="badge">Bucket B → MB-02</span>
+      </h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
+        When Pinaleaf (THRINC000) purchases a registered GRL asset from a subscriber at an agreed INR price, GRL ownership transfers to THRINC000 and the asset's remaining Bucket B Kine transfers into Master Bucket <strong>MB-02</strong>.
+      </p>
+
+      <form id="buyoutForm">
+        <div class="form-group">
+          <label for="buyoutAssetSelect">Select Active Subscriber GRL Asset</label>
+          <select id="buyoutAssetSelect" required>
+            <option value="">-- Select Registered GRL Asset --</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sellerNodeInput">Seller 12-Digit Node Index</label>
+            <input type="text" id="sellerNodeInput" placeholder="e.g., IND32THR0042" required />
+          </div>
+          <div class="form-group">
+            <label for="buyoutPriceInr">Agreed INR Buyout Price (Paid to Seller)</label>
+            <input type="number" id="buyoutPriceInr" min="1" step="1" placeholder="e.g., 12500" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentRefInput">INR Settlement Reference (UPI / NEFT / Voucher No.)</label>
+          <input type="text" id="paymentRefInput" placeholder="e.g., NEFT-UTR-632984120" required />
+        </div>
+
+        <button type="submit" class="btn btn-gold">Execute Buyout & Transfer Bucket B → MB-02</button>
+      </form>
+    </div>
+
+    <!-- Right Column: MB-03 Pool Allocation & Node Promo Grant -->
+    <div class="panel">
+      <h2>
+        <span>2. Master Bucket Allocation & Promo Grant</span>
+        <span class="badge">MB-01 → MB-03 → Bucket A</span>
+      </h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
+        Allocate operational surplus from <strong>MB-01</strong> into <strong>MB-03</strong>, or issue an approved promotional Bucket A credit to a Regional Node (RR), Associate Node (AA), or subscriber.
+      </p>
+
+      <form id="allocForm">
+        <div class="form-group">
+          <label for="allocActionType">Operation Type</label>
+          <select id="allocActionType" onchange="toggleAllocFields()" required>
+            <option value="FUND_MB03">Internal Reallocation: MB-01 → MB-03</option>
+            <option value="GRANT_NODE">Issue Promotional Bucket A Credit: MB-03 → Node Bucket A</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="allocKineAmount">Kine Amount (K)</label>
+            <input type="number" id="allocKineAmount" min="0.10" step="0.01" placeholder="e.g., 5.00" required />
+          </div>
+          <div class="form-group" id="targetNodeGroup" style="display:none;">
+            <label for="targetNodeInput">Recipient Node Index (AA / RR / UU)</label>
+            <input type="text" id="targetNodeInput" placeholder="e.g., IND32THR0042" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="allocMemo">Authorization Memo / Campaign Code</label>
+          <input type="text" id="allocMemo" placeholder="e.g., Thrissur Anchor Node Onboarding Grant" required />
+        </div>
+
+        <button type="submit" class="btn btn-blue" style="width:100%;">Authorize Master Bucket Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Node-to-THRINC000 Messaging Console -->
+  <div class="panel" style="margin-bottom: 1.5rem;">
+    <h2>
+      <span>3. Node-to-THRINC000 Operational Messaging Desk</span>
+      <span class="badge">Kinepool_Master_Ledger Relay</span>
+    </h2>
+
+    <div class="main-grid" style="margin-bottom: 0;">
+      <form id="nodeMsgForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="msgSenderNode">Sender Node Index (AA / RR / Subscriber)</label>
+            <input type="text" id="msgSenderNode" placeholder="e.g., IND32THR0042" required />
+          </div>
+          <div class="form-group">
+            <label for="msgCategory">Message Category</label>
+            <select id="msgCategory" required>
+              <option value="ASSET_BUYOUT_OFFER">Asset Buyout Offer to Pinaleaf</option>
+              <option value="VOUCHER_VERIFICATION">Category 12 Top-Up Verification</option>
+              <option value="GRL_AUDIT_QUERY">GRL Asset / RERA Verification Query</option>
+              <option value="NODE_SUPPORT">Regional / Associate Node Support</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="msgBodyInput">Message Details (Include GRL Asset ID or UTR if applicable)</label>
+          <textarea id="msgBodyInput" rows="3" placeholder="Write message to Origin Node THRINC000..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-green" style="width:100%;">Send Message to THRINC000</button>
+      </form>
+
+      <div>
+        <label style="margin-bottom:0.5rem;">Recent Node ↔ THRINC000 Dispatches</label>
+        <div id="msgThreadList" style="max-height: 290px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Bucket Audit Ledger Table -->
+  <div class="panel">
+    <h2>
+      <span>4. Pinaleaf Master Bucket Ledger (SHA-256 Hash-Chained)</span>
+      <button class="btn btn-outline btn-sm" onclick="exportMasterCsv()">Export CSV for GST / CA Audit</button>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Sub-Account</th>
+            <th>Direction</th>
+            <th>Event Type</th>
+            <th>Counterparty</th>
+            <th>Reference ID</th>
+            <th>Kine (K)</th>
+            <th>FY Rate (INR)</th>
+            <th>SHA-256 Hash</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === CONFIGURATION & MASTER CONSTANTS ===
+  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script URL
+  const MASTER_NODE_ID = "THRINC000";
+  const MASTER_PASSCODE = "THRINC000-MASTER"; // Change before production deployment
+
+  const STORAGE_KEYS = {
+    PROFILE: "kinepool_user_profile",
+    ASSETS: "kinepool_grl_assets",
+    MASTER_LOG: "kinepool_master_bucket_log",
+    MESSAGES: "kinepool_node_messages"
+  };
+
+  let isMasterUnlocked = false;
+
+  // === FY 2026-27 (INR 170 + 6% ANNUAL ESCALATION) ===
+  function getCurrentKineRateINR(dateObj = new Date()) {
+    const BASE_RATE = 170.00;
+    const ANNUAL_ESCALATION = 0.06;
+    const BASE_FY_START = 2026;
+    const year = dateObj.getUTCFullYear();
+    const month = dateObj.getUTCMonth();
+    const currentFYStart = month >= 3 ? year : year - 1;
+    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
+    const rateINR = +(BASE_RATE * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY)).toFixed(2);
+    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
+    return { fyLabel, rateINR };
+  }
+
+  async function sha256Hex(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function showAlert(type, msg) {
+    const box = document.getElementById("globalAlert");
+    box.className = `alert ${type}`;
+    box.textContent = msg;
+  }
+
+  function unlockMasterConsole() {
+    const val = document.getElementById("masterPassInput").value.trim();
+    if (val === MASTER_PASSCODE) {
+      isMasterUnlocked = true;
+      const badge = document.getElementById("authStatusBadge");
+      badge.className = "badge in";
+      badge.textContent = "UNLOCKED • THRINC000 ACTIVE";
+      document.getElementById("masterPassInput").value = "";
+      showAlert("success", "Origin Node THRINC000 Master Bucket controls unlocked.");
+      renderMessages();
+    } else {
+      showAlert("error", "Invalid THRINC000 Admin Key.");
+    }
+  }
+
+  function requireMasterAuth() {
+    if (!isMasterUnlocked) {
+      showAlert("error", "Action blocked: Enter the THRINC000 Admin Key at the top bar to authorize Master Bucket operations.");
+      return false;
+    }
+    return true;
+  }
+
+  function getMasterLog() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
+  }
+
+  function getGrlAssets() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
+  }
+
+  function getMessages() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES) || "[]");
+  }
+
+  // === CALCULATE MB-01, MB-02, MB-03 BALANCES ===
+  function computeMasterBalances(log) {
+    const bal = { "MB-01": 0, "MB-02": 0, "MB-03": 0 };
+    log.forEach(entry => {
+      if (!bal.hasOwnProperty(entry.subAccount)) return;
+      const amt = Number(entry.kineAmount) || 0;
+      bal[entry.subAccount] += entry.direction === "INFLOW" ? amt : -amt;
+    });
+    return {
+      mb01: +bal["MB-01"].toFixed(2),
+      mb02: +bal["MB-02"].toFixed(2),
+      mb03: +bal["MB-03"].toFixed(2),
+      total: +(bal["MB-01"] + bal["MB-02"] + bal["MB-03"]).toFixed(2)
+    };
+  }
+
+  async function appendMasterBucketEntry({ subAccount, direction, eventType, counterpartyNode, referenceId, kineAmount, extraMeta = {} }) {
+    const log = getMasterLog();
+    const prevHash = log.length ? log[log.length - 1].txHash : "0".repeat(64);
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const timestampUTC = new Date().toISOString();
+
+    const payloadToHash = JSON.stringify({
+      timestampUTC,
+      masterNode: MASTER_NODE_ID,
+      subAccount,
+      direction,
+      eventType,
+      counterpartyNode,
+      referenceId,
+      kineAmount: +Number(kineAmount).toFixed(2),
+      fyLabel,
+      rateINR,
+      prevHash
+    });
+    const txHash = await sha256Hex(payloadToHash);
+
+    const entry = {
+      timestampUTC,
+      masterNode: MASTER_NODE_ID,
+      subAccount,
+      direction,
+      eventType,
+      counterpartyNode,
+      referenceId,
+      kineAmount: +Number(kineAmount).toFixed(2),
+      fyLabel,
+      fyRateINR: rateINR,
+      prevHash,
+      txHash,
+      ...extraMeta
+    };
+
+    log.push(entry);
+    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(log));
+
+    if (GAS_RELAY_URL.startsWith("https://")) {
+      fetch(GAS_RELAY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "MASTER_BUCKET_ENTRY", masterBucketEntry: entry })
+      }).catch(() => {});
+    }
+    return entry;
+  }
+
+  // === 1. EXECUTE PINALEAF ASSET BUYOUT (BUCKET B -> MB-02) ===
+  document.getElementById("buyoutForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!requireMasterAuth()) return;
+
+    const assetId = document.getElementById("buyoutAssetSelect").value;
+    const sellerNode = document.getElementById("sellerNodeInput").value.trim().toUpperCase();
+    const buyoutPriceInr = Number(document.getElementById("buyoutPriceInr").value);
+    const paymentRef = document.getElementById("paymentRefInput").value.trim();
+
+    const assets = getGrlAssets();
+    const asset = assets.find(a => a.assetId === assetId && a.status !== "ACQUIRED_BY_PINALEAF");
+    if (!asset) {
+      showAlert("error", "Selected GRL asset is not eligible or already acquired by THRINC000.");
+      return;
+    }
+
+    // Deduct linked Bucket B from active subscriber profile if matching node is loaded locally
+    const profile = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+    let transferableBucketB = +(asset.remainingBucketBKine || asset.allocatedKine).toFixed(2);
+
+    if (profile && profile.nodeIndex === sellerNode) {
+      transferableBucketB = Math.min(transferableBucketB, +profile.bucketB.toFixed(2));
+      profile.bucketB = +(profile.bucketB - transferableBucketB).toFixed(2);
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+    }
+
+    // Update GRL asset ownership to THRINC000
+    asset.ownerNodeIndex = MASTER_NODE_ID;
+    asset.status = "ACQUIRED_BY_PINALEAF";
+    asset.buyoutPriceINR = buyoutPriceInr;
+    asset.buyoutPaymentRef = paymentRef;
+    asset.transferredBucketBKine = transferableBucketB;
+    asset.buyoutTimestampUTC = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+
+    // Credit Pinaleaf Master Bucket MB-02
+    const entry = await appendMasterBucketEntry({
+      subAccount: "MB-02",
+      direction: "INFLOW",
+      eventType: "ASSET_BUYOUT_TRANSFER",
+      counterpartyNode: sellerNode,
+      referenceId: `${assetId} | INR ₹${buyoutPriceInr} (${paymentRef})`,
+      kineAmount: transferableBucketB,
+      extraMeta: { buyoutPriceInr, paymentRef }
+    });
+
+    e.target.reset();
+    showAlert("success", `Buyout Complete! Asset ${assetId} transferred to THRINC000. ${transferableBucketB.toFixed(2)} K moved from Seller Bucket B → Master Bucket MB-02 (Hash: ${entry.txHash.slice(0, 12)}...).`);
+    refreshAdminUI();
+  });
+
+  // === 2. MB-03 ALLOCATION & PROMO GRANT ===
+  function toggleAllocFields() {
+    const mode = document.getElementById("allocActionType").value;
+    const nodeGroup = document.getElementById("targetNodeGroup");
+    const nodeInput = document.getElementById("targetNodeInput");
+    if (mode === "GRANT_NODE") {
+      nodeGroup.style.display = "block";
+      nodeInput.required = true;
+    } else {
+      nodeGroup.style.display = "none";
+      nodeInput.required = false;
+    }
+  }
+
+  document.getElementById("allocForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!requireMasterAuth()) return;
+
+    const mode = document.getElementById("allocActionType").value;
+    const amount = +Number(document.getElementById("allocKineAmount").value).toFixed(2);
+    const memo = document.getElementById("allocMemo").value.trim();
+    const balances = computeMasterBalances(getMasterLog());
+
+    if (mode === "FUND_MB03") {
+      if (balances.mb01 < amount) {
+        showAlert("error", `Insufficient MB-01 Operational Fee Pool balance (${balances.mb01.toFixed(2)} K).`);
+        return;
+      }
+      await appendMasterBucketEntry({
+        subAccount: "MB-01",
+        direction: "OUTFLOW",
+        eventType: "ALLOCATE_TO_MB03",
+        counterpartyNode: "THRINC000-MB03",
+        referenceId: memo,
+        kineAmount: amount
+      });
+      await appendMasterBucketEntry({
+        subAccount: "MB-03",
+        direction: "INFLOW",
+        eventType: "ALLOCATED_FROM_MB01",
+        counterpartyNode: "THRINC000-MB01",
+        referenceId: memo,
+        kineAmount: amount
+      });
+      showAlert("success", `Reallocated ${amount.toFixed(2)} K from MB-01 → MB-03 (${memo}).`);
+    } else {
+      const targetNode = document.getElementById("targetNodeInput").value.trim().toUpperCase();
+      if (balances.mb03 < amount) {
+        showAlert("error", `Insufficient MB-03 Partner & Promo Pool balance (${balances.mb03.toFixed(2)} K). Fund MB-03 from MB-01 first.`);
+        return;
+      }
+      await appendMasterBucketEntry({
+        subAccount: "MB-03",
+        direction: "OUTFLOW",
+        eventType: "PROMO_GRANT_BUCKET_A",
+        counterpartyNode: targetNode,
+        referenceId: memo,
+        kineAmount: amount
+      });
+
+      const profile = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+      if (profile && profile.nodeIndex === targetNode) {
+        profile.bucketA = +(profile.bucketA + amount).toFixed(2);
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+      }
+      showAlert("success", `Dispatched ${amount.toFixed(2)} K from MB-03 → ${targetNode} Bucket A (${memo}).`);
+    }
+
+    e.target.reset();
+    toggleAllocFields();
+    refreshAdminUI();
+  });
+
+  // === 3. NODE-TO-THRINC000 MESSAGING ===
+  document.getElementById("nodeMsgForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const messages = getMessages();
+    const msgObj = {
+      msgId: `MSG-${Date.now().toString(36).toUpperCase()}`,
+      senderNode: document.getElementById("msgSenderNode").value.trim().toUpperCase(),
+      recipientNode: MASTER_NODE_ID,
+      category: document.getElementById("msgCategory").value,
+      body: document.getElementById("msgBodyInput").value.trim(),
+      timestampUTC: new Date().toISOString(),
+      replyText: ""
+    };
+    messages.unshift(msgObj);
+    localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+
+    if (GAS_RELAY_URL.startsWith("https://")) {
+      fetch(GAS_RELAY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "NODE_MESSAGE_TO_MASTER", message: msgObj })
+      }).catch(() => {});
+    }
+
+    e.target.reset();
+    showAlert("success", `Message ${msgObj.msgId} logged and relayed to Origin Node THRINC000.`);
+    renderMessages();
+  });
+
+  function replyToMessage(msgId) {
+    if (!requireMasterAuth()) return;
+    const reply = prompt("Enter THRINC000 official response:");
+    if (!reply) return;
+    const messages = getMessages();
+    const target = messages.find(m => m.msgId === msgId);
+    if (target) {
+      target.replyText = `${reply.trim()} (Resolved by THRINC000 at ${new Date().toLocaleTimeString("en-IN")})`;
+      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+      renderMessages();
+    }
+  }
+
+  function renderMessages() {
+    const list = document.getElementById("msgThreadList");
+    const messages = getMessages();
+    if (!messages.length) {
+      list.innerHTML = `<p style="color:var(--muted); font-size:0.82rem;">No Node-to-THRINC000 messages yet.</p>`;
+      return;
+    }
+    list.innerHTML = messages.map(m => `
+      <div class="msg-item">
+        <div class="msg-head">
+          <span><strong>${escapeHtml(m.senderNode)}</strong> → THRINC000 • [${escapeHtml(m.category)}]</span>
+          <span>${new Date(m.timestampUTC).toLocaleString("en-IN")}</span>
+        </div>
+        <div class="msg-body">${escapeHtml(m.body)}</div>
+        ${m.replyText
+          ? `<div class="msg-reply"><strong>THRINC000 Reply:</strong> ${escapeHtml(m.replyText)}</div>`
+          : (isMasterUnlocked ? `<button class="btn btn-outline btn-sm" onclick="replyToMessage('${m.msgId}')">Reply as THRINC000</button>` : "")
+        }
+      </div>
+    `).join("");
+  }
+
+  // === 4. SHA-256 HASH-CHAIN INTEGRITY AUDIT ===
+  async function verifyHashChain() {
+    const log = getMasterLog();
+    if (!log.length) {
+      showAlert("success", "Master Bucket Ledger is currently empty (0 entries).");
+      return;
+    }
+    let expectedPrev = "0".repeat(64);
+    for (let i = 0; i < log.length; i++) {
+      const e = log[i];
+      if (e.prevHash !== expectedPrev) {
+        showAlert("error", `TAMPER ALERT at Row #${i + 1} (${e.referenceId}): prevHash mismatch!`);
+        return;
+      }
+      const recomputed = await sha256Hex(JSON.stringify({
+        timestampUTC: e.timestampUTC,
+        masterNode: e.masterNode,
+        subAccount: e.subAccount,
+        direction: e.direction,
+        eventType: e.eventType,
+        counterpartyNode: e.counterpartyNode,
+        referenceId: e.referenceId,
+        kineAmount: +Number(e.kineAmount).toFixed(2),
+        fyLabel: e.fyLabel,
+        rateINR: e.fyRateINR,
+        prevHash: e.prevHash
+      }));
+      if (recomputed !== e.txHash) {
+        showAlert("error", `TAMPER ALERT at Row #${i + 1} (${e.referenceId}): SHA-256 digest mismatch!`);
+        return;
+      }
+      expectedPrev = e.txHash;
+    }
+    showAlert("success", `SHA-256 Hash-Chain Audit PASSED across all ${log.length} Pinaleaf Master Bucket entries.`);
+  }
+
+  function exportMasterCsv() {
+    const log = getMasterLog();
+    const headers = ["Timestamp_UTC", "Master_Node", "Sub_Account", "Direction", "Event_Type", "Counterparty_Node", "Reference_ID", "Kine_Amount", "FY_Label", "FY_Rate_INR", "Prev_Hash", "Tx_Hash"];
+    const rows = log.map(e => [
+      e.timestampUTC, e.masterNode, e.subAccount, e.direction, e.eventType,
+      `"${String(e.counterpartyNode).replace(/"/g, '""')}"`,
+      `"${String(e.referenceId).replace(/"/g, '""')}"`,
+      e.kineAmount.toFixed(2), e.fyLabel, e.fyRateINR.toFixed(2), e.prevHash, e.txHash
+    ].join(","));
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Pinaleaf_Master_Bucket_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function refreshAdminUI() {
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    document.getElementById("fyBanner").textContent = `${fyLabel} Base Tariff: ₹${rateINR.toFixed(2)} / K (+6% April 1)`;
+
+    const log = getMasterLog();
+    const bal = computeMasterBalances(log);
+
+    document.getElementById("balMb01").textContent = `${bal.mb01.toFixed(2)} K`;
+    document.getElementById("inrMb01").textContent = `₹${(bal.mb01 * rateINR).toLocaleString("en-IN", { minimumFractionDigits: 2 })} (SAC 998361 / RVE Revenue)`;
+    document.getElementById("balMb02").textContent = `${bal.mb02.toFixed(2)} K`;
+    document.getElementById("inrMb02").textContent = `₹${(bal.mb02 * rateINR).toLocaleString("en-IN", { minimumFractionDigits: 2 })} (Asset Buyout & Reserve Pool)`;
+    document.getElementById("balMb03").textContent = `${bal.mb03.toFixed(2)} K`;
+    document.getElementById("inrMb03").textContent = `₹${(bal.mb03 * rateINR).toLocaleString("en-IN", { minimumFractionDigits: 2 })} (Partner & Promo Pool)`;
+    document.getElementById("balTotal").textContent = `${bal.total.toFixed(2)} K`;
+    document.getElementById("inrTotal").textContent = `₹${(bal.total * rateINR).toLocaleString("en-IN", { minimumFractionDigits: 2 })} combined Master Bucket`;
+
+    // Populate eligible assets for buyout
+    const select = document.getElementById("buyoutAssetSelect");
+    const assets = getGrlAssets().filter(a => a.status !== "ACQUIRED_BY_PINALEAF");
+    select.innerHTML = `<option value="">-- Select Registered GRL Asset (${assets.length} active) --</option>`;
+    assets.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = a.assetId;
+      opt.textContent = `${a.assetId} • ${a.name} (Bucket B: ${Number(a.allocatedKine).toFixed(2)} K)`;
+      select.appendChild(opt);
+    });
+
+    // Render Ledger Table (latest first)
+    const tbody = document.getElementById("ledgerTableBody");
+    tbody.innerHTML = [...log].reverse().map(e => `
+      <tr>
+        <td>${new Date(e.timestampUTC).toLocaleString("en-IN")}</td>
+        <td><strong>${e.subAccount}</strong></td>
+        <td><span class="badge ${e.direction === "INFLOW" ? "in" : "out"}">${e.direction}</span></td>
+        <td>${escapeHtml(e.eventType)}</td>
+        <td>${escapeHtml(e.counterpartyNode)}</td>
+        <td>${escapeHtml(e.referenceId)}</td>
+        <td><strong>${Number(e.kineAmount).toFixed(2)} K</strong></td>
+        <td>₹${Number(e.fyRateINR).toFixed(2)}</td>
+        <td title="${e.txHash}">${e.txHash.slice(0, 12)}...</td>
+      </tr>
+    `).join("");
+
+    renderMessages();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  async function seedSampleAdminData() {
+    if (!getMasterLog().length) {
+      await appendMasterBucketEntry({
+        subAccount: "MB-01",
+        direction: "INFLOW",
+        eventType: "PROP_AD_FEE",
+        counterpartyNode: "IND32THR0042",
+        referenceId: "PROP-SAMPLE01",
+        kineAmount: 8.00
+      });
+    }
+    const assets = getGrlAssets();
+    if (!assets.some(a => a.assetId === "KUTS12-AST-0091")) {
+      assets.push({
+        assetId: "KUTS12-AST-0091",
+        name: "Canon PIXMA G3730 MegaTank Printer",
+        category: "Office Equipment",
+        allocatedKine: 85.00,
+        status: "ACTIVE"
+      });
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+    }
+    showAlert("success", "Sample Master Bucket entry and GRL asset loaded.");
+    refreshAdminUI();
+  }
+
+  refreshAdminUI();
+</script>
+</body>
+</html>
