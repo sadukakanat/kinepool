@@ -262,7 +262,7 @@
       <span style="font-size:0.8rem; color:var(--muted); margin-left:0.5rem;" id="fyBanner" translate="no">FY26-27 Active Tariff: ₹170.00 / K</span>
     </div>
     <div class="auth-controls">
-      <input type="password" id="masterPassInput" placeholder="Enter THRINC000 Admin Key" />
+      <input type="password" id="masterPassInput" placeholder="Enter THRINC000 Admin Key" onkeydown="if(event.key==='Enter') unlockMasterConsole()" />
       <button class="btn btn-gold btn-sm" style="width:auto;" onclick="unlockMasterConsole()">Unlock THRINC000</button>
       <button class="btn btn-outline btn-sm" onclick="verifyHashChain()">Audit SHA-256 Chain</button>
       <button class="btn btn-outline btn-sm" onclick="seedSampleAdminData()">Seed Test Data</button>
@@ -472,7 +472,10 @@
 
 <script>
   const Engine = window.KinepoolEngine;
-  const MASTER_PASSCODE = "THRINC000-MASTER";
+
+  // Replace with the 64-character SHA-256 hex digest of your THRINC000 Admin Key:
+  // Run in console: KinepoolEngine.sha256Hex("YOUR_ADMIN_KEY").then(console.log)
+  const MASTER_PASSCODE_SHA256 = "7f4551f75e637f03f55166afd1019463fcab0975ff063e03d802aa1015f897a9";
   let isMasterUnlocked = false;
 
   function showAlert(type, msg) {
@@ -481,9 +484,17 @@
     box.textContent = msg;
   }
 
-  function unlockMasterConsole() {
+  async function unlockMasterConsole() {
     const val = document.getElementById("masterPassInput").value.trim();
-    if (val === MASTER_PASSCODE) {
+    if (!val) return;
+
+    if (!/^[a-f0-9]{64}$/i.test(MASTER_PASSCODE_SHA256)) {
+      showAlert("error", "Setup required: Paste your 64-character SHA-256 hash into MASTER_PASSCODE_SHA256 in master-bucket-admin.html.");
+      return;
+    }
+
+    const inputHash = await Engine.sha256Hex(val);
+    if (inputHash === MASTER_PASSCODE_SHA256.toLowerCase()) {
       isMasterUnlocked = true;
       const badge = document.getElementById("authStatusBadge");
       badge.className = "badge in";
