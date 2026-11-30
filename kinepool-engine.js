@@ -204,8 +204,45 @@
   }
 
   // === 3. STORAGE ACCESSORS & PORTABLE .KINEPOOL.JSON BACKUP/RESTORE ===
+  function normalizeLegacyProfile(rawProfile) {
+    if (!rawProfile || typeof rawProfile !== "object") return null;
+    const profile = Object.assign({}, rawProfile);
+
+    if (!profile.subscriberName && profile.holderName) {
+      profile.subscriberName = profile.holderName;
+    }
+    if (!profile.tier && profile.tierCode) {
+      profile.tier = profile.tierCode;
+    }
+
+    // Merge Revision 2 split Bucket B (bucketBUnlocked + bucketBLocked) into unified Revision 3 bucketB
+    if (profile.bucketB === undefined && (profile.bucketBUnlocked !== undefined || profile.bucketBLocked !== undefined)) {
+      profile.bucketB = round2((Number(profile.bucketBUnlocked) || 0) + (Number(profile.bucketBLocked) || 0));
+      delete profile.bucketBUnlocked;
+      delete profile.bucketBLocked;
+    }
+
+    // Convert Flux-based Revision 2 balances to Kine if only Flux fields exist
+    if (profile.bucketA === undefined && profile.bucketAFlux !== undefined) {
+      profile.bucketA = round2((Number(profile.bucketAFlux) || 0) / 100);
+    }
+    if (profile.bucketB === undefined && profile.bucketBFlux !== undefined) {
+      profile.bucketB = round2((Number(profile.bucketBFlux) || 0) / 100);
+    }
+
+    profile.bucketA = round2(profile.bucketA);
+    profile.bucketB = round2(profile.bucketB);
+    return profile;
+  }
+
   function getProfile() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
+    const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
+    if (!raw) return null;
+    const normalized = normalizeLegacyProfile(JSON.parse(raw));
+    if (normalized) {
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(normalized));
+    }
+    return normalized;
   }
 
   function saveProfile(profile) {
@@ -275,18 +312,45 @@
 
   function importVaultSnapshot(rawJsonText) {
     const parsed = JSON.parse(rawJsonText);
-    if (!parsed || parsed.schema !== "KUTS-KINEPOOL-VAULT-R3") {
-      throw new Error("Invalid .kinepool.json snapshot format (expected KUTS-KINEPOOL-VAULT-R3).");
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Invalid JSON file.");
     }
-    if (parsed.profile) saveProfile(parsed.profile);
-    if (Array.isArray(parsed.assets)) saveGrlAssets(parsed.assets);
-    if (Array.isArray(parsed.marketplaceAds)) saveMarketAds(parsed.marketplaceAds);
-    if (Array.isArray(parsed.propertyAds)) savePropertyAds(parsed.propertyAds);
-    if (Array.isArray(parsed.masterBucketLog)) {
-      localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(parsed.masterBucketLog));
+
+    // Support both Revision 3 (KUTS-KINEPOOL-VAULT-R3) and Revision 2 backup structures
+    const rawProfile = parsed.profile || parsed.vault || (parsed.nodeIndex ? parsed : null);
+    const rawAssets = parsed.assets || parsed.grlAssets || (rawProfile && rawProfile.assets);
+    const rawMarketAds = parsed.marketplaceAds || parsed.marketAds;
+    const rawPropAds = parsed.propertyAds || parsed.propAds;
+    const rawMasterLog = parsed.masterBucketLog || parsed.ledger || (rawProfile && rawProfile.ledger);
+    const rawMessages = parsed.messages;
+
+    if (!rawProfile && !Array.isArray(rawAssets) && !Array.isArray(rawMasterLog)) {
+      throw new Error("Unrecognized .kinepool.json backup structure.");
     }
-    if (Array.isArray(parsed.messages)) saveMessages(parsed.messages);
-    return parsed.profile;
+
+    const migratedProfile = normalizeLegacyProfile(rawProfile);
+    if (migratedProfile) saveProfile(migratedProfile);
+
+    if (Array.isArray(rawAssets)) {
+      const normalizedAssets = rawAssets.map(a => {
+        const allocated = round2(a.allocatedKine ?? ((Number(a.allocatedFlux) || 0) / 100));
+        return Object.assign({}, a, {
+          allocatedKine: allocated,
+          remainingBucketBKine: round2(a.remainingBucketBKine ?? allocated),
+          status: a.status || "ACTIVE"
+        });
+      });
+      saveGrlAssets(normalizedAssets);
+    }
+
+    if (Array.isArray(rawMarketAds)) saveMarketAds(rawMarketAds);
+    if (Array.isArray(rawPropAds)) savePropertyAds(rawPropAds);
+    if (Array.isArray(rawMasterLog)) {
+      localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(rawMasterLog));
+    }
+    if (Array.isArray(rawMessages)) saveMessages(rawMessages);
+
+    return migratedProfile;
   }
 
   // === 4. PINALEAF MASTER BUCKET (MB-01, MB-02, MB-03) ===
