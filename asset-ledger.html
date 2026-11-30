@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kinepool Global Resource Ledger (GRL) | Asset Registration (THRINC000)</title>
+  <script src="kinepool-engine.js"></script>
+  <script src="kinepool-i18n.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -27,6 +29,20 @@
       line-height: 1.5;
       padding-bottom: 4rem;
     }
+    .banner-strip {
+      background: #070c17;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 0.45rem 1rem;
+    }
+    .banner-strip img {
+      max-width: 100%;
+      max-height: 76px;
+      height: auto;
+      border-radius: 6px;
+      display: inline-block;
+      vertical-align: middle;
+    }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -39,7 +55,7 @@
     }
     .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
     .brand p { font-size: 0.8rem; color: var(--muted); }
-    .nav-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
     .nav-links a {
       color: var(--text);
       text-decoration: none;
@@ -50,6 +66,17 @@
       border: 1px solid var(--border);
     }
     .nav-links a.active { border-color: var(--accent); color: var(--accent); }
+    .lang-select {
+      width: auto;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.38rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .container { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem; }
     .status-strip {
       display: grid;
@@ -205,17 +232,27 @@
 </head>
 <body>
 
+<div class="banner-strip">
+  <img src="pinaleaf-banner.png" alt="Pin A Leaf • Pinaleaf Advancements LLP (THRINC000)" onerror="this.parentElement.style.display='none'" />
+</div>
+
 <header>
   <div class="brand">
     <h1>Kinepool Global Resource Ledger (GRL)</h1>
-    <p>Cryptographic Asset Indexing & Valuation Engine • Origin Node: THRINC000 (Pinaleaf Advancements LLP)</p>
+    <p>16-Category Cryptographic Asset Indexing & Valuation Engine • Origin Node: THRINC000 (Pinaleaf Advancements LLP)</p>
   </div>
   <nav class="nav-links">
-    <a href="index.html">Dashboard</a>
-    <a href="asset-ledger.html" class="active">GRL Asset Ledger</a>
-    <a href="marketplace.html">Marketplace Ads</a>
-    <a href="property-classifieds.html">Property Classifieds</a>
-    <a href="master-bucket-admin.html">Master Bucket Admin</a>
+    <a href="index.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="asset-ledger.html" class="active" data-i18n="nav_grl">GRL Asset Ledger</a>
+    <a href="marketplace.html" data-i18n="nav_market">Marketplace Ads</a>
+    <a href="property-classifieds.html" data-i18n="nav_property">Property Classifieds</a>
+    <a href="node-directory.html" data-i18n="nav_nodes">Node Directory</a>
+    <a href="master-bucket-admin.html" data-i18n="nav_master">Master Bucket Admin</a>
+    <select id="kinepoolLangSelect" class="lang-select" aria-label="Language" onchange="KinepoolI18n && KinepoolI18n.setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="ml">മലയാളം</option>
+      <option value="hi">हिन्दी</option>
+    </select>
   </nav>
 </header>
 
@@ -224,23 +261,23 @@
   <div class="status-strip">
     <div class="stat-card">
       <div class="label">Active Node & Tier</div>
-      <div class="val" id="uiNodeId">GUEST-NODE</div>
+      <div class="val" id="uiNodeId" translate="no">GUEST-NODE</div>
       <div class="sub" id="uiTierQuota">Slots: 0 / 20 • Cap: 200 K</div>
     </div>
     <div class="stat-card">
       <div class="label">Bucket A (Spendable Kine)</div>
-      <div class="val green" id="uiBucketA">0.00 K</div>
+      <div class="val green" id="uiBucketA" translate="no">0.00 K</div>
       <div class="sub">RVE Registration Fee: 0.10 K (10 Flux)</div>
     </div>
     <div class="stat-card">
       <div class="label">Bucket B (Vested Portfolio Reserve)</div>
-      <div class="val gold" id="uiBucketB">0.00 K</div>
+      <div class="val gold" id="uiBucketB" translate="no">0.00 K</div>
       <div class="sub" id="uiCapRemaining">Remaining Tier Cap: 200.00 K</div>
     </div>
     <div class="stat-card">
       <div class="label">Active Indian Tariff Rate</div>
-      <div class="val" id="uiFyRate">₹170.00 / K</div>
-      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
+      <div class="val" id="uiFyRate" translate="no">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 • 1 K = $2.00 USD</div>
     </div>
   </div>
 
@@ -248,22 +285,15 @@
     <!-- Left Column: Register Asset into GRL -->
     <div class="panel">
       <h2>
-        <span>Register Asset in GRL</span>
-        <span class="badge grl">0.10 K RVE → MB-01</span>
+        <span>Register Asset in GRL (Categories 01–16)</span>
+        <span class="badge grl" translate="no">0.10 K RVE → MB-01</span>
       </h2>
       <div id="formAlert" class="alert"></div>
 
       <form id="grlForm">
         <div class="form-group">
-          <label for="assetCategory">1. Asset Class (Routes to Marketplace or Property Directory)</label>
-          <select id="assetCategory" required>
-            <option value="Machinery & Office Equipment">Machinery & Office Equipment (Movable)</option>
-            <option value="Electronics & IT Hardware">Electronics & IT Hardware (Movable)</option>
-            <option value="Commercial Goods & Inventory">Commercial Goods & Inventory (Movable)</option>
-            <option value="Vehicles & Transport">Vehicles & Transport (Movable)</option>
-            <option value="Digital IP / Books / Software">Digital IP / Books / Software (Movable)</option>
-            <option value="Immovable Property">Immovable Property (Land / Building / Flat)</option>
-          </select>
+          <label for="assetCategory">1. KUTS GRL Functional Category (Routes to Marketplace or Property)</label>
+          <select id="assetCategory" required></select>
         </div>
 
         <div class="form-group">
@@ -295,15 +325,15 @@
         <div class="calc-preview">
           <div>
             <span style="color:var(--muted);">RVE Registration Fee (Bucket A → MB-01):</span>
-            <strong class="green">0.10 K (10 Flux)</strong>
+            <strong class="green" translate="no">0.10 K (10 Flux)</strong>
           </div>
           <div>
             <span style="color:var(--muted);">Calculated Bucket B Valuation Credit:</span>
-            <strong class="gold" id="previewKine">0.00 K (0 Flux)</strong>
+            <strong class="gold" id="previewKine" translate="no">0.00 K (0 Flux)</strong>
           </div>
           <div>
             <span style="color:var(--muted);">Eligible Advertising Module:</span>
-            <strong class="blue" id="previewTargetDir">marketplace.html</strong>
+            <strong class="blue" id="previewTargetDir" translate="no">marketplace.html</strong>
           </div>
         </div>
 
@@ -322,9 +352,9 @@
       <div class="filters">
         <input type="text" id="searchInput" placeholder="Search GRL ID, asset name, serial/survey..." oninput="renderAssets()" />
         <select id="classFilter" onchange="renderAssets()">
-          <option value="ALL">All Asset Classes</option>
-          <option value="MOVABLE">Movable & Digital Assets</option>
-          <option value="Immovable Property">Immovable Property</option>
+          <option value="ALL">All 16 Categories</option>
+          <option value="MOVABLE">Categories 01–13 (Movable & Digital)</option>
+          <option value="IMMOVABLE">Categories 14–16 (Immovable Property)</option>
           <option value="ACQUIRED_BY_PINALEAF">Acquired by THRINC000</option>
         </select>
       </div>
@@ -334,62 +364,12 @@
   </div>
 
   <div class="disclaimer">
-    <strong>GRL Governance & Compliance Notice (THRINC000):</strong> Each GRL entry consumes 0.10 K (10 Flux) from Bucket A (credited to Pinaleaf Master Bucket MB-01) and credits the verified Kine valuation into Bucket B up to your subscription tier ceiling (`SUB-01` 200 K up to `SUB-05` 13,000 K). Bucket B units cannot be spent directly; they unlock at 30% of fresh Category 12 Bucket A top-ups or transfer to Pinaleaf Master Bucket MB-02 if Pinaleaf acquires the asset. GRL indexing does not replace statutory registration under the Indian Registration Act, 1908.
+    <strong>GRL Governance & Compliance Notice (THRINC000):</strong> Each GRL entry consumes 0.10 K (10 Flux) from Bucket A (credited to Pinaleaf Master Bucket MB-01) and credits the verified Kine valuation into Bucket B up to your subscription tier ceiling (<code>SUB-01</code> 200 K up to <code>SUB-05</code> 13,000 K). Bucket B units cannot be spent directly; they unlock at 30% of fresh Category 12 Bucket A top-ups or transfer to Pinaleaf Master Bucket MB-02 if Pinaleaf acquires the asset. GRL indexing does not replace statutory registration under the Indian Registration Act, 1908.
   </div>
 </div>
 
 <script>
-  // === CONFIGURATION & MASTER CONSTANTS ===
-  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script URL
-  const MASTER_NODE_ID = "THRINC000";
-  const RVE_FEE_KINE = 0.10; // 10 Flux per asset registration
-
-  const STORAGE_KEYS = {
-    PROFILE: "kinepool_user_profile",
-    ASSETS: "kinepool_grl_assets",
-    MASTER_LOG: "kinepool_master_bucket_log"
-  };
-
-  // === SUBSCRIPTION TIER CAPS (SUB-01 TO SUB-05) ===
-  const TIER_CAPS = {
-    "SUB-01": { maxSlots: 20, maxBucketBKine: 200 },
-    "SUB-02": { maxSlots: 100, maxBucketBKine: 1000 },
-    "SUB-03": { maxSlots: 250, maxBucketBKine: 2500 },
-    "SUB-04": { maxSlots: 600, maxBucketBKine: 6000 },
-    "SUB-05": { maxSlots: 1300, maxBucketBKine: 13000 }
-  };
-
-  // === FY 2026-27 (INR 170 + 6% ANNUAL ESCALATION) ===
-  function getCurrentKineRateINR(dateObj = new Date()) {
-    const BASE_RATE = 170.00;
-    const ANNUAL_ESCALATION = 0.06;
-    const BASE_FY_START = 2026;
-    const year = dateObj.getUTCFullYear();
-    const month = dateObj.getUTCMonth();
-    const currentFYStart = month >= 3 ? year : year - 1;
-    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
-    const rateINR = +(BASE_RATE * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY)).toFixed(2);
-    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
-    return { fyLabel, rateINR };
-  }
-
-  async function sha256Hex(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  function getProfile() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
-  }
-
-  function saveProfile(profile) {
-    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
-  }
-
-  function getGrlAssets() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
-  }
+  const Engine = window.KinepoolEngine;
 
   function showAlert(type, msg) {
     const box = document.getElementById("formAlert");
@@ -397,8 +377,15 @@
     box.textContent = msg;
   }
 
+  function populateCategoryDropdown() {
+    const select = document.getElementById("assetCategory");
+    select.innerHTML = Engine.GRL_CATEGORIES.map(c =>
+      `<option value="${Engine.escapeHtml(c.label)}">${Engine.escapeHtml(c.label)}</option>`
+    ).join("");
+  }
+
   function updateValuationPreview() {
-    const { rateINR } = getCurrentKineRateINR();
+    const { rateINR } = Engine.getCurrentKineRateINR();
     const inrVal = Number(document.getElementById("verifiedValueInr").value) || 0;
     const kineVal = +(inrVal / rateINR).toFixed(2);
     const fluxVal = Math.round(kineVal * 100);
@@ -406,25 +393,25 @@
 
     const cat = document.getElementById("assetCategory").value;
     document.getElementById("previewTargetDir").textContent =
-      cat === "Immovable Property" ? "property-classifieds.html" : "marketplace.html";
+      Engine.isImmovableCategory(cat) ? "property-classifieds.html" : "marketplace.html";
   }
 
   document.getElementById("assetCategory").addEventListener("change", updateValuationPreview);
 
   function refreshUI() {
-    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const { fyLabel, rateINR } = Engine.getCurrentKineRateINR();
     document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
-    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} • 1 K = $2.00 USD`;
 
-    const profile = getProfile();
-    const assets = getGrlAssets();
+    const profile = Engine.getProfile();
+    const assets = Engine.getGrlAssets();
     const activeCount = assets.filter(a => a.status !== "ACQUIRED_BY_PINALEAF").length;
 
     if (profile) {
-      const capSpec = TIER_CAPS[profile.tier] || TIER_CAPS["SUB-01"];
-      const remainingCap = Math.max(0, +(capSpec.maxBucketBKine - profile.bucketB).toFixed(2));
+      const tierSpec = Engine.TIER_SPECS[profile.tier] || Engine.TIER_SPECS["SUB-01"];
+      const remainingCap = Math.max(0, +(tierSpec.maxBucketBKine - profile.bucketB).toFixed(2));
       document.getElementById("uiNodeId").textContent = `${profile.nodeIndex} (${profile.tier})`;
-      document.getElementById("uiTierQuota").textContent = `Slots: ${activeCount} / ${capSpec.maxSlots} • Cap: ${capSpec.maxBucketBKine.toLocaleString("en-IN")} K`;
+      document.getElementById("uiTierQuota").textContent = `Slots: ${activeCount} / ${capLabel(tierSpec.maxSlots)} • Cap: ${tierSpec.maxBucketBKine.toLocaleString("en-IN")} K`;
       document.getElementById("uiBucketA").textContent = `${profile.bucketA.toFixed(2)} K`;
       document.getElementById("uiBucketB").textContent = `${profile.bucketB.toFixed(2)} K`;
       document.getElementById("uiCapRemaining").textContent = `Remaining Tier Cap: ${remainingCap.toFixed(2)} K`;
@@ -435,129 +422,32 @@
     renderAssets();
   }
 
-  // === REGISTER ASSET IN GRL (0.10 K BUCKET A -> MB-01, VALUATION -> BUCKET B) ===
+  function capLabel(n) {
+    return Number(n).toLocaleString("en-IN");
+  }
+
+  // === REGISTER ASSET IN GRL ===
   document.getElementById("grlForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const profile = getProfile();
-    if (!profile) {
-      showAlert("error", "No active subscriber vault found. Activate a subscription or click 'Load Demo Subscriber Vault' to test.");
-      return;
+    try {
+      const res = await Engine.registerGrlAsset({
+        category: document.getElementById("assetCategory").value,
+        name: document.getElementById("assetName").value,
+        serialOrSurvey: document.getElementById("serialOrSurvey").value,
+        location: document.getElementById("assetLocation").value,
+        verifiedValueInr: Number(document.getElementById("verifiedValueInr").value),
+        provenance: document.getElementById("assetProvenance").value
+      });
+
+      e.target.reset();
+      showAlert(
+        "success",
+        `Minted ${res.asset.assetId}! Deducted 0.10 K from Bucket A → MB-01, and credited +${res.asset.allocatedKine.toFixed(2)} K to Bucket B.`
+      );
+      refreshUI();
+    } catch (err) {
+      showAlert("error", err.message);
     }
-
-    const capSpec = TIER_CAPS[profile.tier] || TIER_CAPS["SUB-01"];
-    const assets = getGrlAssets();
-    const activeCount = assets.filter(a => a.status !== "ACQUIRED_BY_PINALEAF").length;
-
-    if (activeCount >= capSpec.maxSlots) {
-      showAlert("error", `Slot Limit Reached: ${profile.tier} permits a maximum of ${capSpec.maxSlots} active assets per 386.6-day cycle.`);
-      return;
-    }
-
-    if (profile.bucketA < RVE_FEE_KINE) {
-      showAlert("error", `Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). RVE registration requires 0.10 K (10 Flux) from Bucket A.`);
-      return;
-    }
-
-    const { fyLabel, rateINR } = getCurrentKineRateINR();
-    const verifiedValueInr = Number(document.getElementById("verifiedValueInr").value);
-    const requestedKine = +(verifiedValueInr / rateINR).toFixed(2);
-    const remainingCap = +(capSpec.maxBucketBKine - profile.bucketB).toFixed(2);
-
-    if (requestedKine <= 0) {
-      showAlert("error", "Verified INR valuation must yield at least 0.01 K (1 Flux).");
-      return;
-    }
-    if (requestedKine > remainingCap) {
-      showAlert("error", `Portfolio Cap Exceeded: Asset equals ${requestedKine.toFixed(2)} K, but your ${profile.tier} remaining Bucket B cap is ${remainingCap.toFixed(2)} K.`);
-      return;
-    }
-
-    const category = document.getElementById("assetCategory").value;
-    const assetName = document.getElementById("assetName").value.trim();
-    const serialOrSurvey = document.getElementById("serialOrSurvey").value.trim();
-    const location = document.getElementById("assetLocation").value.trim();
-    const provenance = document.getElementById("assetProvenance").value.trim();
-    const now = new Date();
-
-    // Generate deterministic SHA-256 fingerprint & KUTS12 Asset ID
-    const fingerprint = await sha256Hex(`${profile.nodeIndex}|${category}|${serialOrSurvey}|${verifiedValueInr}|${now.toISOString()}`);
-    const prefix = category === "Immovable Property" ? "KUTS12-PROP" : "KUTS12-AST";
-    const assetId = `${prefix}-${fingerprint.slice(0, 6).toUpperCase()}`;
-
-    // 1. Update Subscriber Bucket A (-0.10 K) and Bucket B (+requestedKine)
-    profile.bucketA = +(profile.bucketA - RVE_FEE_KINE).toFixed(2);
-    profile.bucketB = +(profile.bucketB + requestedKine).toFixed(2);
-    saveProfile(profile);
-
-    // 2. Append Asset Record
-    const newAsset = {
-      assetId,
-      ownerNodeIndex: profile.nodeIndex,
-      category,
-      name: assetName,
-      serialOrSurvey,
-      location,
-      provenance,
-      verifiedValueInr,
-      allocatedKine: requestedKine,
-      remainingBucketBKine: requestedKine,
-      rveFeePaidKine: RVE_FEE_KINE,
-      fyLabel,
-      fyRateINR: rateINR,
-      status: "ACTIVE",
-      registeredAtUTC: now.toISOString(),
-      assetSha256: fingerprint
-    };
-    assets.unshift(newAsset);
-    localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
-
-    // 3. Log 0.10 K RVE Inflow into Pinaleaf Master Bucket MB-01
-    const masterLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
-    const prevHash = masterLog.length ? masterLog[masterLog.length - 1].txHash : "0".repeat(64);
-    const txHash = await sha256Hex(JSON.stringify({
-      timestampUTC: now.toISOString(),
-      masterNode: MASTER_NODE_ID,
-      subAccount: "MB-01",
-      direction: "INFLOW",
-      eventType: "RVE_FEE",
-      counterpartyNode: profile.nodeIndex,
-      referenceId: assetId,
-      kineAmount: RVE_FEE_KINE,
-      fyLabel,
-      rateINR,
-      prevHash
-    }));
-
-    const mb01Entry = {
-      timestampUTC: now.toISOString(),
-      masterNode: MASTER_NODE_ID,
-      subAccount: "MB-01",
-      direction: "INFLOW",
-      eventType: "RVE_FEE",
-      counterpartyNode: profile.nodeIndex,
-      referenceId: assetId,
-      kineAmount: RVE_FEE_KINE,
-      fyLabel,
-      fyRateINR: rateINR,
-      prevHash,
-      txHash
-    };
-    masterLog.push(mb01Entry);
-    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(masterLog));
-
-    // 4. Relay to Google Sheets Kinepool_Master_Ledger
-    if (GAS_RELAY_URL.startsWith("https://")) {
-      fetch(GAS_RELAY_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "GRL_ASSET_REGISTERED", asset: newAsset, masterBucketEntry: mb01Entry })
-      }).catch(() => {});
-    }
-
-    e.target.reset();
-    showAlert("success", `Minted ${assetId}! Deducted 0.10 K from Bucket A → MB-01, and credited +${requestedKine.toFixed(2)} K to Bucket B.`);
-    refreshUI();
   });
 
   // === RENDER REGISTERED ASSETS ===
@@ -566,11 +456,12 @@
     const query = document.getElementById("searchInput").value.toLowerCase();
     const filter = document.getElementById("classFilter").value;
 
-    const assets = getGrlAssets().filter(a => {
-      if (filter === "MOVABLE" && (a.category === "Immovable Property" || a.status === "ACQUIRED_BY_PINALEAF")) return false;
-      if (filter === "Immovable Property" && a.category !== "Immovable Property") return false;
+    const assets = Engine.getGrlAssets().filter(a => {
+      const isProp = Engine.isImmovableCategory(a.category);
+      if (filter === "MOVABLE" && (isProp || a.status === "ACQUIRED_BY_PINALEAF")) return false;
+      if (filter === "IMMOVABLE" && !isProp) return false;
       if (filter === "ACQUIRED_BY_PINALEAF" && a.status !== "ACQUIRED_BY_PINALEAF") return false;
-      if (query && !(`${a.assetId} ${a.name} ${a.serialOrSurvey} ${a.location}`.toLowerCase().includes(query))) return false;
+      if (query && !(`${a.assetId} ${a.name} ${a.serialOrSurvey} ${a.location} ${a.category}`.toLowerCase().includes(query))) return false;
       return true;
     });
 
@@ -580,26 +471,27 @@
     }
 
     list.innerHTML = assets.map(a => {
-      const isProp = a.category === "Immovable Property";
+      const isProp = Engine.isImmovableCategory(a.category);
       const isAcquired = a.status === "ACQUIRED_BY_PINALEAF";
       const targetPage = isProp ? "property-classifieds.html" : "marketplace.html";
       const targetLabel = isProp ? "Advertise in Property Classifieds →" : "Advertise in Marketplace →";
+      const shaShort = a.assetSha256 ? `${a.assetSha256.slice(0, 14)}...` : "VERIFIED";
 
       return `
         <div class="asset-card ${isAcquired ? "acquired" : ""}">
           <div class="badge-row">
-            <span class="badge grl">${a.assetId}</span>
-            <span class="badge ${isProp ? "prop" : ""}">${escapeHtml(a.category)}</span>
-            <span class="badge gold">Bucket B Value: ${Number(a.allocatedKine).toFixed(2)} K</span>
+            <span class="badge grl" translate="no">${Engine.escapeHtml(a.assetId)}</span>
+            <span class="badge ${isProp ? "prop" : ""}">${Engine.escapeHtml(a.category)}</span>
+            <span class="badge gold" translate="no">Bucket B Value: ${Number(a.allocatedKine).toFixed(2)} K</span>
             ${isAcquired ? `<span class="badge gold">ACQUIRED BY THRINC000</span>` : ""}
           </div>
-          <h3>${escapeHtml(a.name)}</h3>
+          <h3>${Engine.escapeHtml(a.name)}</h3>
           <div class="asset-meta">
-            Ref: ${escapeHtml(a.serialOrSurvey)} • 📍 ${escapeHtml(a.location)} • Verified INR: ₹${Number(a.verifiedValueInr).toLocaleString("en-IN")}
+            Ref: ${Engine.escapeHtml(a.serialOrSurvey || "N/A")} • 📍 ${Engine.escapeHtml(a.location || "Thrissur, Kerala")} • Verified INR: ₹${Number(a.verifiedValueInr || 0).toLocaleString("en-IN")}
           </div>
-          ${a.provenance ? `<p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.55rem;">${escapeHtml(a.provenance)}</p>` : ""}
+          ${a.provenance ? `<p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.55rem;">${Engine.escapeHtml(a.provenance)}</p>` : ""}
           <div class="asset-footer">
-            <span style="color:var(--muted);" title="${a.assetSha256}">SHA-256: ${a.assetSha256.slice(0, 14)}...</span>
+            <span style="color:var(--muted);" title="${Engine.escapeHtml(a.assetSha256 || "")}" translate="no">SHA-256: ${shaShort}</span>
             ${isAcquired
               ? `<span style="color:var(--gold); font-weight:600;">Owned by Pinaleaf (THRINC000)</span>`
               : `<a class="action-link" href="${targetPage}">${targetLabel}</a>`
@@ -610,22 +502,21 @@
     }).join("");
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-
   function seedDemoSubscriber() {
-    saveProfile({
-      nodeIndex: "IND32THR0042",
+    Engine.saveProfile({
+      nodeIndex: "IN32THRAA042",
       subscriberName: "Thrissur Digital Hub",
       tier: "SUB-02",
+      sponsorNode: "IN32THRRR001",
       bucketA: 20.00,
-      bucketB: 0.00
+      bucketB: 0.00,
+      completedCycles: 1
     });
-    showAlert("success", "Demo SUB-02 vault loaded (Bucket A: 20.00 K, Bucket B: 0.00 K / 1,000 K cap).");
+    showAlert("success", "Demo SUB-02 vault loaded (Node: IN32THRAA042 • Bucket A: 20.00 K, Bucket B: 0.00 K / 1,000 K cap).");
     refreshUI();
   }
 
+  populateCategoryDropdown();
   refreshUI();
 </script>
 </body>

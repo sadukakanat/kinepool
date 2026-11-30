@@ -1,13 +1,14 @@
 /**
  * Kinepool Zero-DB Shared Core Engine (kinepool-engine.js)
+ * Specification: KUTS-KINEPOOL-PMT-R3 (Revision 3) & KUTS-MT-R8
  * Master Origin Node: THRINC000 (Pinaleaf Advancements LLP, Kanimangalam, Thrissur, Kerala)
- * Architecture: Static Client Vaults (localStorage) + SHA-256 Hash-Chained Master Bucket + Google Sheets Relay
+ * Architecture: Client Vaults (localStorage) + SHA-256 Hash-Chained Master Bucket + Private Runtime Relay
  */
 (function (global) {
   "use strict";
 
   const MASTER_NODE_ID = "THRINC000";
-  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script Web App URL
+  const MASTER_NODE_INDEX = "01-01-01-00-00-00";
 
   const STORAGE_KEYS = {
     PROFILE: "kinepool_user_profile",
@@ -16,30 +17,53 @@
     PROP_ADS: "kinepool_property_ads",
     MASTER_LOG: "kinepool_master_bucket_log",
     MESSAGES: "kinepool_node_messages",
-    ECDSA_KEYS: "kinepool_thrinc000_ecdsa_jwk"
+    ECDSA_KEYS: "kinepool_thrinc000_ecdsa_jwk",
+    RELAY_URL: "kinepool_gas_relay_url",
+    RELAY_SECRET: "kinepool_gas_relay_secret"
   };
 
-  // === ECONOMIC & CYCLE CONSTANTS ===
+  // === ECONOMIC & CYCLE CONSTANTS (REVISION 3 LOCKED) ===
   const BASE_KINE_USD = 2.00;
-  const BASE_RATE_INR = 170.00;       // FY 2026-27 Base Peg
-  const ANNUAL_ESCALATION = 0.06;     // 6% Annual Tariff Revision (April 1)
+  const BASE_RATE_INR = 170.00;       // FY 2026-27 Domestic Service Tariff
+  const INTERNAL_FY_FACTOR = 0.06;    // Internal annual April 1 FY tariff adjustment factor
   const BASE_FY_START = 2026;
+  const GST_RATE = 0.18;
   const RVE_FEE_KINE = 0.10;          // 10 Flux per GRL asset registration
   const TOPUP_MATCH_RATIO = 0.30;     // 30% instant Bucket B unlock on Category 12 top-ups
   const CYCLE_REWARD_RATIO = 0.02;    // 2% of Bucket A closing balance per 39-day cycle
   const CYCLE_DAYS = 39;
   const SUBSCRIPTION_YEAR_DAYS = 386.6;
 
+  // === 16 KUTS GRL FUNCTIONAL CATEGORIES ===
+  const GRL_CATEGORIES = [
+    { code: "01", label: "01 • Agricultural & Agro-Processing Equipment", route: "marketplace.html" },
+    { code: "02", label: "02 • Industrial Machinery & Workshop Tools", route: "marketplace.html" },
+    { code: "03", label: "03 • Office Automation, Printers & Copiers", route: "marketplace.html" },
+    { code: "04", label: "04 • Computers, Servers & IT Hardware", route: "marketplace.html" },
+    { code: "05", label: "05 • Commercial Vehicles & Transport Fleet", route: "marketplace.html" },
+    { code: "06", label: "06 • Renewable Energy & Solar Installations", route: "marketplace.html" },
+    { code: "07", label: "07 • Retail Inventory & Packaged Goods", route: "marketplace.html" },
+    { code: "08", label: "08 • Medical, Lab & Diagnostic Instruments", route: "marketplace.html" },
+    { code: "09", label: "09 • Handicrafts, Handloom & GI-Tagged Products", route: "marketplace.html" },
+    { code: "10", label: "10 • Books, Publishing Rights & Educational Media", route: "marketplace.html" },
+    { code: "11", label: "11 • Software Licenses, Source Code & Digital IP", route: "marketplace.html" },
+    { code: "12", label: "12 • Prepaid Operational Vouchers & Service Credits", route: "marketplace.html" },
+    { code: "13", label: "13 • B2B Consulting, Training & Studio Services", route: "marketplace.html" },
+    { code: "14", label: "14 • Residential Land, Plots & Housing", route: "property-classifieds.html" },
+    { code: "15", label: "15 • Commercial Buildings, Shops & Warehouses", route: "property-classifieds.html" },
+    { code: "16", label: "16 • Agricultural, Plantation & Industrial Land", route: "property-classifieds.html" }
+  ];
+
   // === SUBSCRIPTION TIERS (SUB-01 TO SUB-05) ===
   const TIER_SPECS = {
     "SUB-01": { code: "SUB-01", label: "Basic Individual", maxSlots: 20, maxBucketBKine: 200, rveFeeKine: 0.10 },
-    "SUB-02": { code: "SUB-02", label: "Individual Pro / Micro-Merchant", maxSlots: 100, maxBucketBKine: 1000, rveFeeKine: 0.10 },
-    "SUB-03": { code: "SUB-03", label: "Small Enterprise / MSME", maxSlots: 250, maxBucketBKine: 2500, rveFeeKine: 0.10 },
-    "SUB-04": { code: "SUB-04", label: "Growth Enterprise / Institution", maxSlots: 600, maxBucketBKine: 6000, rveFeeKine: 0.10 },
-    "SUB-05": { code: "SUB-05", label: "Corporate / Regional Anchor", maxSlots: 1300, maxBucketBKine: 13000, rveFeeKine: 0.10 }
+    "SUB-02": { code: "SUB-02", label: "Micro Corporate / Pro", maxSlots: 100, maxBucketBKine: 1000, rveFeeKine: 0.10 },
+    "SUB-03": { code: "SUB-03", label: "Small Corporate / MSME", maxSlots: 250, maxBucketBKine: 2500, rveFeeKine: 0.10 },
+    "SUB-04": { code: "SUB-04", label: "Medium Corporate / Institution", maxSlots: 600, maxBucketBKine: 6000, rveFeeKine: 0.10 },
+    "SUB-05": { code: "SUB-05", label: "Big Corporate / Regional Anchor", maxSlots: 1300, maxBucketBKine: 13000, rveFeeKine: 0.10 }
   };
 
-  // === ADVERTISEMENT & SERVICE TARIFFS (BUCKET A ONLY -> MB-01) ===
+  // === ADVERTISEMENT & SERVICE TARIFFS (100% BUCKET A -> MB-01) ===
   const SERVICE_TARIFFS = {
     "RVE-REG": { code: "RVE-REG", label: "GRL Asset Registration (RVE)", feeKine: 0.10, days: 386.6, sac: "998311" },
     "MKT-STD": { code: "MKT-STD", label: "Marketplace Standard Listing", feeKine: 0.25, days: 30, sac: "998361" },
@@ -51,25 +75,40 @@
 
   // === 30% PARTNER COMMISSION SPLIT (ON PAID INR BASE VALUE ONLY) ===
   const COMMISSION_SPLIT = {
-    AA: 0.15,   // 15.0% Associate Node
-    RR: 0.05,   //  5.0% Regional Node
-    RR_PLUS: 0.035, // 3.5% Senior Regional Node
-    SS: 0.025,  //  2.5% State Node
-    PP: 0.02,   //  2.0% Primary Production Node
-    GG: 0.02    //  2.0% National / Global Node (Total = 30.0%)
+    AA: 0.15,      // 15.0% Associate Node
+    RR: 0.05,      //  5.0% Regional Node
+    RR_PLUS: 0.035,//  3.5% Senior Regional Node
+    SS: 0.025,     //  2.5% State Node
+    PP: 0.02,      //  2.0% Primary Production Node
+    GG: 0.02       //  2.0% National / Global Node (Total = 30.0%)
   };
 
   function round2(num) {
     return +(Number(num) || 0).toFixed(2);
   }
 
-  // === 1. INDIAN FINANCIAL YEAR TARIFF CALCULATOR (₹170 + 6% APRIL 1) ===
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[m]));
+  }
+
+  function isImmovableCategory(category) {
+    const val = String(category || "");
+    return val.startsWith("14") || val.startsWith("15") || val.startsWith("16") || val === "Immovable Property";
+  }
+
+  // === 1. ACTIVE INDIAN FINANCIAL YEAR TARIFF (INTERNAL GOVERNANCE) ===
   function getCurrentKineRateINR(dateObj = new Date()) {
     const year = dateObj.getUTCFullYear();
     const month = dateObj.getUTCMonth(); // 0 = Jan, 3 = Apr
     const currentFYStart = month >= 3 ? year : year - 1;
     const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
-    const rateINR = round2(BASE_RATE_INR * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY));
+    const rateINR = round2(BASE_RATE_INR * Math.pow(1 + INTERNAL_FY_FACTOR, elapsedFY));
     const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
     return {
       fyLabel,
@@ -164,7 +203,7 @@
     );
   }
 
-  // === 3. STORAGE ACCESSORS ===
+  // === 3. STORAGE ACCESSORS & PORTABLE .KINEPOOL.JSON BACKUP/RESTORE ===
   function getProfile() {
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
   }
@@ -185,8 +224,69 @@
     return assets;
   }
 
+  function getMarketAds() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MARKET_ADS) || "[]");
+  }
+
+  function saveMarketAds(ads) {
+    localStorage.setItem(STORAGE_KEYS.MARKET_ADS, JSON.stringify(ads));
+    return ads;
+  }
+
+  function getPropertyAds() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROP_ADS) || "[]");
+  }
+
+  function savePropertyAds(ads) {
+    localStorage.setItem(STORAGE_KEYS.PROP_ADS, JSON.stringify(ads));
+    return ads;
+  }
+
   function getMasterBucketLog() {
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
+  }
+
+  function getMessages() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES) || "[]");
+  }
+
+  function saveMessages(messages) {
+    localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+    return messages;
+  }
+
+  async function exportVaultSnapshot() {
+    const profile = getProfile();
+    const snapshot = {
+      schema: "KUTS-KINEPOOL-VAULT-R3",
+      masterOrigin: MASTER_NODE_ID,
+      exportedAtUTC: new Date().toISOString(),
+      profile,
+      assets: getGrlAssets(),
+      marketplaceAds: getMarketAds(),
+      propertyAds: getPropertyAds(),
+      masterBucketLog: getMasterBucketLog(),
+      messages: getMessages()
+    };
+    const digest = await sha256Hex(JSON.stringify(snapshot));
+    snapshot.snapshotSha256 = digest;
+    return snapshot;
+  }
+
+  function importVaultSnapshot(rawJsonText) {
+    const parsed = JSON.parse(rawJsonText);
+    if (!parsed || parsed.schema !== "KUTS-KINEPOOL-VAULT-R3") {
+      throw new Error("Invalid .kinepool.json snapshot format (expected KUTS-KINEPOOL-VAULT-R3).");
+    }
+    if (parsed.profile) saveProfile(parsed.profile);
+    if (Array.isArray(parsed.assets)) saveGrlAssets(parsed.assets);
+    if (Array.isArray(parsed.marketplaceAds)) saveMarketAds(parsed.marketplaceAds);
+    if (Array.isArray(parsed.propertyAds)) savePropertyAds(parsed.propertyAds);
+    if (Array.isArray(parsed.masterBucketLog)) {
+      localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(parsed.masterBucketLog));
+    }
+    if (Array.isArray(parsed.messages)) saveMessages(parsed.messages);
+    return parsed.profile;
   }
 
   // === 4. PINALEAF MASTER BUCKET (MB-01, MB-02, MB-03) ===
@@ -209,7 +309,7 @@
   async function appendMasterBucketEntry({
     subAccount,      // "MB-01" | "MB-02" | "MB-03"
     direction,       // "INFLOW" | "OUTFLOW"
-    eventType,       // "RVE_FEE" | "MKT_AD_FEE" | "PROP_AD_FEE" | "B2B_SERVICE_FEE" | "ASSET_BUYOUT_TRANSFER" | "PROMO_GRANT_BUCKET_A" | "ALLOCATE_TO_MB03" | "ALLOCATED_FROM_MB01"
+    eventType,
     counterpartyNode,
     referenceId,
     kineAmount,
@@ -286,7 +386,99 @@
     return { valid: true, totalEntries: log.length };
   }
 
-  // === 5. SUBSCRIBER WALLET OPERATIONS (BUCKET A & BUCKET B) ===
+  // === 5. SUBSCRIBER WALLET & GRL OPERATIONS ===
+
+  /**
+   * Register Asset in GRL -> Deducts 0.10 K from Bucket A (-> MB-01) & Credits Valuation to Bucket B
+   */
+  async function registerGrlAsset({
+    category,
+    name,
+    serialOrSurvey,
+    location,
+    verifiedValueInr,
+    provenance = ""
+  }) {
+    const profile = getProfile();
+    if (!profile) {
+      throw new Error("No active subscriber vault found. Activate your vault on the Dashboard first.");
+    }
+
+    const tierSpec = TIER_SPECS[profile.tier] || TIER_SPECS["SUB-01"];
+    const assets = getGrlAssets();
+    const activeCount = assets.filter(a => a.status !== "ACQUIRED_BY_PINALEAF").length;
+
+    if (activeCount >= tierSpec.maxSlots) {
+      throw new Error(`Slot Limit Reached: ${profile.tier} permits a maximum of ${tierSpec.maxSlots} active assets per 386.6-day cycle.`);
+    }
+
+    if (profile.bucketA < RVE_FEE_KINE) {
+      throw new Error(`Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). RVE registration requires 0.10 K (10 Flux).`);
+    }
+
+    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const cleanInr = round2(verifiedValueInr);
+    const requestedKine = round2(cleanInr / rateINR);
+    const remainingCap = round2(tierSpec.maxBucketBKine - profile.bucketB);
+
+    if (requestedKine <= 0) {
+      throw new Error("Verified INR valuation must yield at least 0.01 K (1 Flux).");
+    }
+    if (requestedKine > remainingCap) {
+      throw new Error(`Portfolio Cap Exceeded: Asset equals ${requestedKine.toFixed(2)} K, but remaining ${profile.tier} Bucket B cap is ${remainingCap.toFixed(2)} K.`);
+    }
+
+    const now = new Date();
+    const fingerprint = await sha256Hex(`${profile.nodeIndex}|${category}|${serialOrSurvey}|${cleanInr}|${now.toISOString()}`);
+    const isProp = isImmovableCategory(category);
+    const prefix = isProp ? "KUTS12-PROP" : "KUTS12-AST";
+    const assetId = `${prefix}-${fingerprint.slice(0, 6).toUpperCase()}`;
+
+    // 1. Update Bucket A (-0.10 K) and Bucket B (+requestedKine)
+    profile.bucketA = round2(profile.bucketA - RVE_FEE_KINE);
+    profile.bucketB = round2(profile.bucketB + requestedKine);
+    saveProfile(profile);
+
+    // 2. Append GRL Asset Record
+    const newAsset = {
+      assetId,
+      ownerNodeIndex: profile.nodeIndex,
+      category,
+      name: String(name || "").trim(),
+      serialOrSurvey: String(serialOrSurvey || "").trim(),
+      location: String(location || "").trim(),
+      provenance: String(provenance || "").trim(),
+      verifiedValueInr: cleanInr,
+      allocatedKine: requestedKine,
+      remainingBucketBKine: requestedKine,
+      rveFeePaidKine: RVE_FEE_KINE,
+      fyLabel,
+      fyRateINR: rateINR,
+      status: "ACTIVE",
+      registeredAtUTC: now.toISOString(),
+      assetSha256: fingerprint
+    };
+    assets.unshift(newAsset);
+    saveGrlAssets(assets);
+
+    // 3. Credit 0.10 K RVE Fee to Master Bucket MB-01
+    const mb01Entry = await appendMasterBucketEntry({
+      subAccount: "MB-01",
+      direction: "INFLOW",
+      eventType: "RVE_FEE",
+      counterpartyNode: profile.nodeIndex,
+      referenceId: assetId,
+      kineAmount: RVE_FEE_KINE,
+      extraMeta: { sacCode: "998311" }
+    });
+
+    await relayToGoogleSheets("GRL_ASSET_REGISTERED", {
+      asset: newAsset,
+      masterBucketEntry: mb01Entry
+    });
+
+    return { profile, asset: newAsset, mb01Entry };
+  }
 
   /**
    * Bucket A-Only Spend -> Credits Pinaleaf Master Bucket MB-01
@@ -326,17 +518,15 @@
 
     const { fyLabel, rateINR } = getCurrentKineRateINR();
     const paidBaseINR = round2(paidK * rateINR);
-    const gstINR = round2(paidBaseINR * 0.18);
+    const gstINR = round2(paidBaseINR * GST_RATE);
     const totalPayableINR = round2(paidBaseINR + gstINR);
 
-    // 30% instant unlock from subscriber's existing Bucket B
     const instantMatchFromB = Math.min(round2(paidK * TOPUP_MATCH_RATIO), round2(profile.bucketB));
 
     profile.bucketA = round2(profile.bucketA + paidK + instantMatchFromB);
     profile.bucketB = round2(profile.bucketB - instantMatchFromB);
     saveProfile(profile);
 
-    // Reduce remainingBucketBKine proportionally across active assets
     if (instantMatchFromB > 0) {
       let remainingToDeduct = instantMatchFromB;
       const assets = getGrlAssets();
@@ -465,17 +655,41 @@
     };
   }
 
-  // === 6. NON-BLOCKING GOOGLE SHEETS RELAY ===
+  // === 6. PRIVATE RUNTIME-ONLY GOOGLE SHEETS RELAY ===
+  function getRelayUrl() {
+    return (localStorage.getItem(STORAGE_KEYS.RELAY_URL) || "").trim();
+  }
+
+  function setRelayUrl(url, secret = "") {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl) {
+      localStorage.removeItem(STORAGE_KEYS.RELAY_URL);
+      localStorage.removeItem(STORAGE_KEYS.RELAY_SECRET);
+      return "";
+    }
+    if (!cleanUrl.startsWith("https://")) {
+      throw new Error("Relay URL must start with https://");
+    }
+    localStorage.setItem(STORAGE_KEYS.RELAY_URL, cleanUrl);
+    if (secret !== undefined) {
+      localStorage.setItem(STORAGE_KEYS.RELAY_SECRET, String(secret || "").trim());
+    }
+    return cleanUrl;
+  }
+
   async function relayToGoogleSheets(action, payload) {
-    if (!GAS_RELAY_URL || !GAS_RELAY_URL.startsWith("https://")) return false;
+    const relayUrl = getRelayUrl();
+    if (!relayUrl || !relayUrl.startsWith("https://")) return false;
+    const relaySecret = (localStorage.getItem(STORAGE_KEYS.RELAY_SECRET) || "").trim();
     try {
-      await fetch(GAS_RELAY_URL, {
+      await fetch(relayUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action,
           masterNode: MASTER_NODE_ID,
+          relaySecret: relaySecret || undefined,
           timestampUTC: new Date().toISOString(),
           ...payload
         })
@@ -489,15 +703,21 @@
   // Expose Public API
   global.KinepoolEngine = {
     MASTER_NODE_ID,
+    MASTER_NODE_INDEX,
     STORAGE_KEYS,
+    GRL_CATEGORIES,
     TIER_SPECS,
     SERVICE_TARIFFS,
     COMMISSION_SPLIT,
+    BASE_KINE_USD,
     RVE_FEE_KINE,
     TOPUP_MATCH_RATIO,
     CYCLE_REWARD_RATIO,
     CYCLE_DAYS,
     SUBSCRIPTION_YEAR_DAYS,
+    round2,
+    escapeHtml,
+    isImmovableCategory,
     getCurrentKineRateINR,
     calculateCommissionBreakdownINR,
     sha256Hex,
@@ -508,14 +728,25 @@
     saveProfile,
     getGrlAssets,
     saveGrlAssets,
+    getMarketAds,
+    saveMarketAds,
+    getPropertyAds,
+    savePropertyAds,
     getMasterBucketLog,
+    getMessages,
+    saveMessages,
+    exportVaultSnapshot,
+    importVaultSnapshot,
     computeMasterBucketBalances,
     appendMasterBucketEntry,
     verifyMasterHashChain,
+    registerGrlAsset,
     spendFromBucketA,
     applyBucketATopUp,
     apply39DayCycleReward,
     executePinaleafAssetBuyout,
+    getRelayUrl,
+    setRelayUrl,
     relayToGoogleSheets
   };
 })(window);

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kinepool Node Directory & Commission Engine | Origin Node THRINC000</title>
   <script src="kinepool-engine.js"></script>
+  <script src="kinepool-i18n.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -28,6 +29,20 @@
       line-height: 1.5;
       padding-bottom: 4rem;
     }
+    .banner-strip {
+      background: #070c17;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 0.45rem 1rem;
+    }
+    .banner-strip img {
+      max-width: 100%;
+      max-height: 76px;
+      height: auto;
+      border-radius: 6px;
+      display: inline-block;
+      vertical-align: middle;
+    }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -40,7 +55,7 @@
     }
     .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--blue); }
     .brand p { font-size: 0.8rem; color: var(--muted); }
-    .nav-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
     .nav-links a {
       color: var(--text);
       text-decoration: none;
@@ -51,6 +66,17 @@
       border: 1px solid var(--border);
     }
     .nav-links a.active { border-color: var(--blue); color: var(--blue); }
+    .lang-select {
+      width: auto;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.38rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .container { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem; }
     .status-strip {
       display: grid;
@@ -185,18 +211,27 @@
 </head>
 <body>
 
+<div class="banner-strip">
+  <img src="pinaleaf-banner.png" alt="Pin A Leaf • Pinaleaf Advancements LLP (THRINC000)" onerror="this.parentElement.style.display='none'" />
+</div>
+
 <header>
   <div class="brand">
     <h1>Kinepool Partner Node Directory & Commission Engine</h1>
     <p>AA-to-GG Operational Hierarchy • Origin Node: THRINC000 (Pinaleaf Advancements LLP, Thrissur)</p>
   </div>
   <nav class="nav-links">
-    <a href="index.html">Dashboard</a>
-    <a href="asset-ledger.html">GRL Asset Ledger</a>
-    <a href="marketplace.html">Marketplace Ads</a>
-    <a href="property-classifieds.html">Property Classifieds</a>
-    <a href="node-directory.html" class="active">Node Directory</a>
-    <a href="master-bucket-admin.html">Master Bucket Admin</a>
+    <a href="index.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="asset-ledger.html" data-i18n="nav_grl">GRL Asset Ledger</a>
+    <a href="marketplace.html" data-i18n="nav_market">Marketplace Ads</a>
+    <a href="property-classifieds.html" data-i18n="nav_property">Property Classifieds</a>
+    <a href="node-directory.html" class="active" data-i18n="nav_nodes">Node Directory</a>
+    <a href="master-bucket-admin.html" data-i18n="nav_master">Master Bucket Admin</a>
+    <select id="kinepoolLangSelect" class="lang-select" aria-label="Language" onchange="KinepoolI18n && KinepoolI18n.setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="ml">മലയാളം</option>
+      <option value="hi">हिन्दी</option>
+    </select>
   </nav>
 </header>
 
@@ -205,22 +240,22 @@
   <div class="status-strip">
     <div class="stat-card">
       <div class="label">Master Origin Node</div>
-      <div class="val gold">THRINC000</div>
+      <div class="val gold" translate="no">THRINC000</div>
       <div class="sub">Kanimangalam HQ, Thrissur, Kerala</div>
     </div>
     <div class="stat-card">
       <div class="label">Active Indian Kine Tariff</div>
-      <div class="val green" id="uiFyRate">₹170.00 / K</div>
-      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
+      <div class="val green" id="uiFyRate" translate="no">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 • 1 K = $2.00 USD</div>
     </div>
     <div class="stat-card">
       <div class="label">Total Partner Commission Pool</div>
-      <div class="val blue">30.0%</div>
+      <div class="val blue" translate="no">30.0%</div>
       <div class="sub">Calculated strictly on paid INR base</div>
     </div>
     <div class="stat-card">
       <div class="label">Upfront Franchise Fee</div>
-      <div class="val green">₹0.00</div>
+      <div class="val green" translate="no">₹0.00</div>
       <div class="sub">Zero-investment bootstrapped node model</div>
     </div>
   </div>
@@ -229,7 +264,7 @@
   <div class="panel">
     <h2>
       <span>1. Pinaleaf & Kinepool Sales / Operations Node Hierarchy (AA → GG)</span>
-      <span class="badge blue">Anchored to THRINC000</span>
+      <span class="badge blue" translate="no">Anchored to THRINC000</span>
     </h2>
     <div class="table-wrap">
       <table>
@@ -239,7 +274,7 @@
             <th>Operational Tier</th>
             <th>Jurisdiction / Scope</th>
             <th>Commission Share</th>
-            <th>INR Payout per 10 K Top-Up (<span id="tblFyTag">FY26-27</span>)</th>
+            <th>INR Payout per 10 K Top-Up (<span id="tblFyTag" translate="no">FY26-27</span>)</th>
             <th>Core Responsibility</th>
           </tr>
         </thead>
@@ -249,11 +284,11 @@
   </div>
 
   <div class="grid-2">
-    <!-- Left Column: 12-Digit Node Index Lookup & Generator -->
+    <!-- Left Column: 12-Digit Node Index Lookup & Validator -->
     <div class="panel">
       <h2>
         <span>2. 12-Digit Node Index Lookup & Validator</span>
-        <span class="badge">CC-SS-DDD-TT-NNN</span>
+        <span class="badge" translate="no">CC-SS-DDD-TT-NNN</span>
       </h2>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
         Decode any 12-character Kinepool Node Index or verify regional routing across India's 28 states & 8 UTs.
@@ -278,27 +313,15 @@
     <div class="panel">
       <h2>
         <span>3. 30% Partner Commission Split Calculator</span>
-        <span class="badge green">₹170 + 6% FY Formula</span>
+        <span class="badge green" translate="no">Active FY Tariff</span>
       </h2>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
         Partner commissions apply exclusively to <strong>fresh INR-paid Category 12 Bucket A Top-Ups</strong> (never on unlocked Bucket B match credits).
       </p>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="calcKineUnits">Subscriber Top-Up Quantity (Kine)</label>
-          <input type="number" id="calcKineUnits" min="1" step="1" value="10" oninput="recalculateCommissions()" />
-        </div>
-        <div class="form-group">
-          <label for="calcFySelect">Financial Year Tariff Schedule</label>
-          <select id="calcFySelect" onchange="recalculateCommissions()">
-            <option value="0">FY 2026–27 (₹170.00 / K)</option>
-            <option value="1">FY 2027–28 (₹180.20 / K)</option>
-            <option value="2">FY 2028–29 (₹191.01 / K)</option>
-            <option value="3">FY 2029–30 (₹202.47 / K)</option>
-            <option value="4">FY 2030–31 (₹214.62 / K)</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label for="calcKineUnits">Subscriber Top-Up Quantity (Kine)</label>
+        <input type="number" id="calcKineUnits" min="1" step="1" value="10" oninput="recalculateCommissions()" />
       </div>
 
       <div class="result-box" id="commissionResultBox"></div>
@@ -309,7 +332,7 @@
   <div class="panel">
     <h2>
       <span>4. Node Operator Application & THRINC000 Routing Desk</span>
-      <span class="badge gold">Direct Relay to Kinepool_Master_Ledger</span>
+      <span class="badge gold">Direct Relay to THRINC000</span>
     </h2>
     <div id="nodeAlert" class="alert"></div>
 
@@ -356,20 +379,28 @@
 </div>
 
 <script>
+  const Engine = window.KinepoolEngine;
+
   const STATE_CODES = {
-    "07": "Delhi (NCT)", "09": "Uttar Pradesh", "19": "West Bengal", "24": "Gujarat",
-    "27": "Maharashtra", "29": "Karnataka", "32": "Kerala", "33": "Tamil Nadu",
-    "36": "Telangana", "37": "Andhra Pradesh"
+    "01": "Jammu & Kashmir", "02": "Himachal Pradesh", "03": "Punjab", "04": "Chandigarh",
+    "05": "Uttarakhand", "06": "Haryana", "07": "Delhi (NCT)", "08": "Rajasthan",
+    "09": "Uttar Pradesh", "10": "Bihar", "11": "Sikkim", "12": "Arunachal Pradesh",
+    "13": "Nagaland", "14": "Manipur", "15": "Mizoram", "16": "Tripura",
+    "17": "Meghalaya", "18": "Assam", "19": "West Bengal", "20": "Jharkhand",
+    "21": "Odisha", "22": "Chhattisgarh", "23": "Madhya Pradesh", "24": "Gujarat",
+    "25": "Daman & Diu", "26": "Dadra & Nagar Haveli", "27": "Maharashtra", "29": "Karnataka",
+    "30": "Goa", "31": "Lakshadweep", "32": "Kerala", "33": "Tamil Nadu",
+    "34": "Puducherry", "35": "Andaman & Nicobar Islands", "36": "Telangana", "37": "Andhra Pradesh",
+    "38": "Ladakh"
   };
 
   const PPN_ROUTING = {
-    "32": "Thrissur / Kochi PPN (THRINC000)",
-    "33": "Chennai PPN",
-    "29": "Hyderabad / Bengaluru PPN",
-    "36": "Hyderabad PPN",
-    "27": "Pune PPN",
-    "24": "Ahmedabad PPN",
-    "19": "Kolkata PPN"
+    "32": "Thrissur / Kochi PPN (THRINC000)", "31": "Thrissur / Kochi PPN (THRINC000)",
+    "33": "Chennai PPN", "34": "Chennai PPN", "35": "Chennai PPN",
+    "29": "Hyderabad / Bengaluru PPN", "36": "Hyderabad PPN", "37": "Hyderabad PPN",
+    "27": "Pune PPN", "30": "Pune PPN", "23": "Pune PPN", "22": "Pune PPN",
+    "24": "Ahmedabad PPN", "08": "Ahmedabad PPN", "25": "Ahmedabad PPN", "26": "Ahmedabad PPN",
+    "19": "Kolkata PPN", "20": "Kolkata PPN", "21": "Kolkata PPN", "10": "Kolkata PPN", "18": "Kolkata PPN"
   };
 
   const ROLE_META = {
@@ -381,20 +412,10 @@
     "GG": { title: "National / Global Node", share: 0.02, scope: "Pan-India & Cross-Border", duty: "National enterprise alliances & international KUTS corridor sync" }
   };
 
-  function getRateForElapsedYears(elapsedFY = 0) {
-    const rate = +(170.00 * Math.pow(1.06, elapsedFY)).toFixed(2);
-    const fyStart = 2026 + elapsedFY;
-    const fyLabel = `FY${String(fyStart).slice(-2)}-${String(fyStart + 1).slice(-2)}`;
-    return { fyLabel, rateINR: rate };
-  }
-
   function renderHierarchyTable() {
-    const { fyLabel, rateINR } = window.KinepoolEngine
-      ? window.KinepoolEngine.getCurrentKineRateINR()
-      : getRateForElapsedYears(0);
-
+    const { fyLabel, rateINR } = Engine.getCurrentKineRateINR();
     document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
-    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} • 1 K = $2.00 USD`;
     document.getElementById("tblFyTag").textContent = fyLabel;
 
     const tenKBaseINR = rateINR * 10;
@@ -409,11 +430,11 @@
 
     document.getElementById("hierarchyTableBody").innerHTML = rows.map(r => `
       <tr>
-        <td><span class="badge blue">${r.code}</span></td>
+        <td><span class="badge blue" translate="no">${r.code}</span></td>
         <td><strong>${r.title}</strong></td>
         <td>${r.scope}</td>
-        <td><strong class="green">${(r.share * 100).toFixed(1)}%</strong></td>
-        <td>₹${(tenKBaseINR * r.share).toFixed(2)}</td>
+        <td><strong class="green" translate="no">${(r.share * 100).toFixed(1)}%</strong></td>
+        <td translate="no">₹${(tenKBaseINR * r.share).toFixed(2)}</td>
         <td style="color:var(--muted);">${r.duty}</td>
       </tr>
     `).join("");
@@ -441,50 +462,49 @@
 
     const stateName = STATE_CODES[stateCode] || `Indian State/UT Code ${stateCode}`;
     const roleInfo = ROLE_META[roleCode] || { title: "Subscriber / Custom Node", share: 0 };
-    const ppnHub = PPN_ROUTING[stateCode] || "Master Origin Node THRINC000 (Thrissur)";
+    const ppnHub = PPN_ROUTING[stateCode] || "Delhi / North India PPN & THRINC000";
 
     box.innerHTML = `
-      <div class="kv-row"><span style="color:var(--muted);">Validated Node Index:</span><strong class="green">${raw}</strong></div>
-      <div class="kv-row"><span style="color:var(--muted);">Country / Jurisdiction:</span><span>${country === "IN" ? "India (Domestic ₹170 + 6% FY Tariff)" : country}</span></div>
-      <div class="kv-row"><span style="color:var(--muted);">State / UT Code (${stateCode}):</span><span>${stateName}</span></div>
-      <div class="kv-row"><span style="color:var(--muted);">District Hub Code:</span><span>${districtCode} • Serial #${serial}</span></div>
-      <div class="kv-row"><span style="color:var(--muted);">Operational Tier (${roleCode}):</span><strong class="blue">${roleInfo.title} (${(roleInfo.share * 100).toFixed(1)}% Commission)</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Validated Node Index:</span><strong class="green" translate="no">${Engine.escapeHtml(raw)}</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Country / Jurisdiction:</span><span>${country === "IN" ? "India (Active Domestic Service Tariff)" : Engine.escapeHtml(country)}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">State / UT Code (${Engine.escapeHtml(stateCode)}):</span><span>${Engine.escapeHtml(stateName)}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">District Hub Code:</span><span translate="no">${Engine.escapeHtml(districtCode)} • Serial #${Engine.escapeHtml(serial)}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">Operational Tier (${Engine.escapeHtml(roleCode)}):</span><strong class="blue">${roleInfo.title} (${(roleInfo.share * 100).toFixed(1)}% Commission)</strong></div>
       <div class="kv-row"><span style="color:var(--muted);">Assigned Production Hub:</span><span>${ppnHub}</span></div>
     `;
   }
 
   function recalculateCommissions() {
     const kineUnits = Math.max(0, Number(document.getElementById("calcKineUnits").value) || 0);
-    const elapsedFY = Number(document.getElementById("calcFySelect").value) || 0;
-    const { fyLabel, rateINR } = getRateForElapsedYears(elapsedFY);
+    const { fyLabel, rateINR } = Engine.getCurrentKineRateINR();
 
     const paidBaseINR = +(kineUnits * rateINR).toFixed(2);
     const gstINR = +(paidBaseINR * 0.18).toFixed(2);
     const totalCollectedINR = +(paidBaseINR + gstINR).toFixed(2);
     const instantMatchK = +(kineUnits * 0.30).toFixed(2);
+    const b = Engine.calculateCommissionBreakdownINR(paidBaseINR);
 
     const splits = [
-      { label: "AA — Associate Node (15.0%)", val: +(paidBaseINR * 0.15).toFixed(2) },
-      { label: "RR — Regional Node (5.0%)", val: +(paidBaseINR * 0.05).toFixed(2) },
-      { label: "RR+ — Senior Regional Node (3.5%)", val: +(paidBaseINR * 0.035).toFixed(2) },
-      { label: "SS — State Node (2.5%)", val: +(paidBaseINR * 0.025).toFixed(2) },
-      { label: "PP — Primary Production Node (2.0%)", val: +(paidBaseINR * 0.02).toFixed(2) },
-      { label: "GG — National / Global Node (2.0%)", val: +(paidBaseINR * 0.02).toFixed(2) }
+      { label: "AA — Associate Node (15.0%)", val: b.AA },
+      { label: "RR — Regional Node (5.0%)", val: b.RR },
+      { label: "RR+ — Senior Regional Node (3.5%)", val: b.RR_PLUS },
+      { label: "SS — State Node (2.5%)", val: b.SS },
+      { label: "PP — Primary Production Node (2.0%)", val: b.PP },
+      { label: "GG — National / Global Node (2.0%)", val: b.GG }
     ];
-    const totalPool = +(paidBaseINR * 0.30).toFixed(2);
 
     document.getElementById("commissionResultBox").innerHTML = `
-      <div class="kv-row"><span style="color:var(--muted);">Tariff Rate (${fyLabel}):</span><strong>₹${rateINR.toFixed(2)} / K</strong></div>
-      <div class="kv-row"><span style="color:var(--muted);">Paid INR Base (${kineUnits} K):</span><strong>₹${paidBaseINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
-      <div class="kv-row"><span style="color:var(--muted);">18% GST + Total Invoice:</span><span>₹${gstINR.toFixed(2)} GST • Total ₹${totalCollectedINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
-      <div class="kv-row"><span style="color:var(--muted);">Subscriber Bucket A Credit:</span><span class="green">${kineUnits.toFixed(2)} K paid + up to ${instantMatchK.toFixed(2)} K from Bucket B</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">Active Tariff (${fyLabel}):</span><strong translate="no">₹${rateINR.toFixed(2)} / K</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">Paid INR Base (${kineUnits} K):</span><strong translate="no">₹${paidBaseINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
+      <div class="kv-row"><span style="color:var(--muted);">18% GST + Total Invoice:</span><span translate="no">₹${gstINR.toFixed(2)} GST • Total ₹${totalCollectedINR.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
+      <div class="kv-row"><span style="color:var(--muted);">Subscriber Bucket A Credit:</span><span class="green" translate="no">${kineUnits.toFixed(2)} K paid + up to ${instantMatchK.toFixed(2)} K from Bucket B</span></div>
       <hr style="border:0; border-top:1px solid var(--border); margin:0.45rem 0;" />
-      ${splits.map(s => `<div class="kv-row"><span>${s.label}</span><strong>₹${s.val.toFixed(2)}</strong></div>`).join("")}
-      <div class="kv-row" style="margin-top:0.3rem;"><strong class="blue">Total 30% Partner Commission Pool:</strong><strong class="blue">₹${totalPool.toFixed(2)}</strong></div>
+      ${splits.map(s => `<div class="kv-row"><span>${s.label}</span><strong translate="no">₹${s.val.toFixed(2)}</strong></div>`).join("")}
+      <div class="kv-row" style="margin-top:0.3rem;"><strong class="blue">Total 30% Partner Commission Pool:</strong><strong class="blue" translate="no">₹${b.totalPartnerPoolINR.toFixed(2)}</strong></div>
     `;
   }
 
-  document.getElementById("nodeInquiryForm").addEventListener("submit", (e) => {
+  document.getElementById("nodeInquiryForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msgObj = {
       msgId: `NODE-APP-${Date.now().toString(36).toUpperCase()}`,
@@ -496,13 +516,11 @@
       replyText: ""
     };
 
-    const messages = JSON.parse(localStorage.getItem("kinepool_node_messages") || "[]");
+    const messages = Engine.getMessages();
     messages.unshift(msgObj);
-    localStorage.setItem("kinepool_node_messages", JSON.stringify(messages));
+    Engine.saveMessages(messages);
 
-    if (window.KinepoolEngine) {
-      window.KinepoolEngine.relayToGoogleSheets("NODE_MESSAGE_TO_MASTER", { message: msgObj });
-    }
+    await Engine.relayToGoogleSheets("NODE_MESSAGE_TO_MASTER", { message: msgObj });
 
     const alertBox = document.getElementById("nodeAlert");
     alertBox.className = "alert success";

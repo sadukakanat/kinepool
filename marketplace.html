@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kinepool Classifieds Marketplace | GRL Verified Directory (THRINC000)</title>
+  <script src="kinepool-engine.js"></script>
+  <script src="kinepool-i18n.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -26,6 +28,20 @@
       line-height: 1.5;
       padding-bottom: 4rem;
     }
+    .banner-strip {
+      background: #070c17;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 0.45rem 1rem;
+    }
+    .banner-strip img {
+      max-width: 100%;
+      max-height: 76px;
+      height: auto;
+      border-radius: 6px;
+      display: inline-block;
+      vertical-align: middle;
+    }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -38,17 +54,28 @@
     }
     .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
     .brand p { font-size: 0.8rem; color: var(--muted); }
-    .nav-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
     .nav-links a {
       color: var(--text);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       padding: 0.4rem 0.75rem;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
     }
     .nav-links a.active { border-color: var(--accent); color: var(--accent); }
+    .lang-select {
+      width: auto;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.38rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .container { max-width: 1180px; margin: 1.5rem auto; padding: 0 1rem; }
     .status-strip {
       display: grid;
@@ -190,17 +217,27 @@
 </head>
 <body>
 
+<div class="banner-strip">
+  <img src="pinaleaf-banner.png" alt="Pin A Leaf • Pinaleaf Advancements LLP (THRINC000)" onerror="this.parentElement.style.display='none'" />
+</div>
+
 <header>
   <div class="brand">
     <h1>Kinepool Classifieds Marketplace</h1>
     <p>GRL-Verified Movable Goods & Services Directory • Origin Node: THRINC000 (Pinaleaf Advancements LLP)</p>
   </div>
   <nav class="nav-links">
-    <a href="index.html">Dashboard</a>
-    <a href="asset-ledger.html">GRL Asset Ledger</a>
-    <a href="marketplace.html" class="active">Marketplace Ads</a>
-    <a href="property-classifieds.html">Property Classifieds</a>
-    <a href="node-directory.html">Node Directory</a>
+    <a href="index.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="asset-ledger.html" data-i18n="nav_grl">GRL Asset Ledger</a>
+    <a href="marketplace.html" class="active" data-i18n="nav_market">Marketplace Ads</a>
+    <a href="property-classifieds.html" data-i18n="nav_property">Property Classifieds</a>
+    <a href="node-directory.html" data-i18n="nav_nodes">Node Directory</a>
+    <a href="master-bucket-admin.html" data-i18n="nav_master">Master Bucket Admin</a>
+    <select id="kinepoolLangSelect" class="lang-select" aria-label="Language" onchange="KinepoolI18n && KinepoolI18n.setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="ml">മലയാളം</option>
+      <option value="hi">हिन्दी</option>
+    </select>
   </nav>
 </header>
 
@@ -209,35 +246,35 @@
   <div class="status-strip">
     <div class="stat-card">
       <div class="label">Active Node Index</div>
-      <div class="val" id="uiNodeId">GUEST-NODE</div>
+      <div class="val" id="uiNodeId" translate="no">GUEST-NODE</div>
       <div class="sub" id="uiTierLabel">Tier: Unverified</div>
     </div>
     <div class="stat-card">
       <div class="label">Bucket A (Spendable Kine)</div>
-      <div class="val green" id="uiBucketA">0.00 K</div>
+      <div class="val green" id="uiBucketA" translate="no">0.00 K</div>
       <div class="sub" id="uiBucketAInr">₹0.00 operational balance</div>
     </div>
     <div class="stat-card">
       <div class="label">Bucket B (Vested Reserve)</div>
-      <div class="val gold" id="uiBucketB">0.00 K</div>
+      <div class="val gold" id="uiBucketB" translate="no">0.00 K</div>
       <div class="sub">Non-spendable • 30% top-up match</div>
     </div>
     <div class="stat-card">
-      <div class="label">Current Indian Tariff Rate</div>
-      <div class="val" id="uiFyRate">₹170.00 / K</div>
-      <div class="sub" id="uiFyLabel">FY26-27 (+6% annual April 1)</div>
+      <div class="label">Active Indian Tariff Rate</div>
+      <div class="val" id="uiFyRate" translate="no">₹170.00 / K</div>
+      <div class="sub" id="uiFyLabel">FY26-27 • 1 K = $2.00 USD</div>
     </div>
   </div>
 
   <div class="grid-layout">
     <!-- Left Column: Publish GRL-Verified Classified Ad -->
     <div class="panel">
-      <h2>Publish Classified Ad (Bucket A Only)</h2>
+      <h2>Publish Classified Ad (100% Bucket A)</h2>
       <div id="formAlert" class="alert"></div>
 
       <form id="adForm">
         <div class="form-group">
-          <label for="grlAssetSelect">1. Select Registered GRL Asset ID (Mandatory Gate)</label>
+          <label for="grlAssetSelect">1. Select Registered GRL Asset ID (Categories 01–13 Gate)</label>
           <select id="grlAssetSelect" required>
             <option value="">-- Select GRL Asset from Vault --</option>
           </select>
@@ -281,11 +318,11 @@
           <label>8. Select Classified Ad Slot (Deducted from Bucket A → MB-01)</label>
           <div class="tier-box">
             <div class="tier-option selected" data-plan="MKT-STD" data-fee="0.25" data-days="30" onclick="selectPlan(this)">
-              <strong>MKT-STD • 0.25 K</strong>
+              <strong translate="no">MKT-STD • 0.25 K</strong>
               <span>25 Flux • 30 Days Standard</span>
             </div>
             <div class="tier-option" data-plan="MKT-TOP" data-fee="1.00" data-days="60" onclick="selectPlan(this)">
-              <strong>MKT-TOP • 1.00 K</strong>
+              <strong translate="no">MKT-TOP • 1.00 K</strong>
               <span>100 Flux • 60 Days Spotlight</span>
             </div>
           </div>
@@ -318,62 +355,15 @@
 </div>
 
 <script>
-  // === CONFIGURATION & MASTER CONSTANTS ===
-  const GAS_RELAY_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // Replace with deployed Apps Script URL
-  const MASTER_NODE_ID = "THRINC000";
-  const STORAGE_KEYS = {
-    PROFILE: "kinepool_user_profile",
-    ASSETS: "kinepool_grl_assets",
-    MARKET_ADS: "kinepool_marketplace_ads",
-    MASTER_LOG: "kinepool_master_bucket_log"
-  };
-
+  const Engine = window.KinepoolEngine;
   let selectedPlan = { code: "MKT-STD", feeKine: 0.25, days: 30 };
 
-  // === FY 2026-27 (INR 170 + 6% ANNUAL ESCALATION) ===
-  function getCurrentKineRateINR(dateObj = new Date()) {
-    const BASE_RATE = 170.00;
-    const ANNUAL_ESCALATION = 0.06;
-    const BASE_FY_START = 2026;
-    const year = dateObj.getUTCFullYear();
-    const month = dateObj.getUTCMonth();
-    const currentFYStart = month >= 3 ? year : year - 1;
-    const elapsedFY = Math.max(0, currentFYStart - BASE_FY_START);
-    const rateINR = +(BASE_RATE * Math.pow(1 + ANNUAL_ESCALATION, elapsedFY)).toFixed(2);
-    const fyLabel = `FY${String(currentFYStart).slice(-2)}-${String(currentFYStart + 1).slice(-2)}`;
-    return { fyLabel, rateINR };
-  }
-
-  // === SHA-256 TAMPER-EVIDENT HASHING ===
-  async function sha256Hex(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  // === LOAD & RENDER STATE ===
-  function getProfile() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || "null");
-  }
-
-  function saveProfile(profile) {
-    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
-  }
-
-  function getGrlAssets() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSETS) || "[]");
-  }
-
-  function getMarketAds() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MARKET_ADS) || "[]");
-  }
-
   function refreshUI() {
-    const { fyLabel, rateINR } = getCurrentKineRateINR();
+    const { fyLabel, rateINR } = Engine.getCurrentKineRateINR();
     document.getElementById("uiFyRate").textContent = `₹${rateINR.toFixed(2)} / K`;
-    document.getElementById("uiFyLabel").textContent = `${fyLabel} (+6% annual April 1)`;
+    document.getElementById("uiFyLabel").textContent = `${fyLabel} • 1 K = $2.00 USD`;
 
-    const profile = getProfile();
+    const profile = Engine.getProfile();
     if (profile) {
       document.getElementById("uiNodeId").textContent = profile.nodeIndex;
       document.getElementById("uiTierLabel").textContent = `Tier: ${profile.tier} (${profile.subscriberName})`;
@@ -382,14 +372,13 @@
       document.getElementById("uiBucketB").textContent = `${profile.bucketB.toFixed(2)} K`;
     }
 
-    // Populate GRL Asset Dropdown (Only Movable/Service assets not acquired by THRINC000)
     const select = document.getElementById("grlAssetSelect");
-    const assets = getGrlAssets().filter(a => a.category !== "Immovable Property" && a.status !== "ACQUIRED_BY_PINALEAF");
+    const assets = Engine.getGrlAssets().filter(a => !Engine.isImmovableCategory(a.category) && a.status !== "ACQUIRED_BY_PINALEAF");
     select.innerHTML = `<option value="">-- Select Registered GRL Asset (${assets.length} available) --</option>`;
     assets.forEach(asset => {
       const opt = document.createElement("option");
       opt.value = asset.assetId;
-      opt.textContent = `${asset.assetId} • ${asset.name} (${asset.allocatedKine.toFixed(2)} K)`;
+      opt.textContent = `${asset.assetId} • ${asset.name} (${Number(asset.allocatedKine).toFixed(2)} K)`;
       select.appendChild(opt);
     });
 
@@ -413,110 +402,69 @@
     box.textContent = msg;
   }
 
-  // === PUBLISH AD (BUCKET A ONLY -> MASTER BUCKET MB-01) ===
+  // === PUBLISH AD (100% BUCKET A -> MASTER BUCKET MB-01) ===
   document.getElementById("adForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const profile = getProfile();
-    if (!profile) {
-      showAlert("error", "No active subscriber vault found. Activate your subscription or click 'Load Demo Subscriber' to test.");
-      return;
+    try {
+      const profile = Engine.getProfile();
+      if (!profile) {
+        throw new Error("No active subscriber vault found. Activate your subscription or click 'Load Demo Subscriber' to test.");
+      }
+
+      const assetId = document.getElementById("grlAssetSelect").value;
+      const asset = Engine.getGrlAssets().find(a => a.assetId === assetId && !Engine.isImmovableCategory(a.category));
+      if (!asset) {
+        throw new Error("GRL Gate Failed: Selected asset must be registered under Categories 01–13 in asset-ledger.html first.");
+      }
+
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + selectedPlan.days * 86400000).toISOString();
+      const adId = `MKT-${now.getTime().toString(36).toUpperCase()}`;
+
+      // 1. Deduct from Bucket A -> MB-01
+      const { mb01Entry } = await Engine.spendFromBucketA({
+        feeKine: selectedPlan.feeKine,
+        eventType: "MKT_AD_FEE",
+        referenceId: `${adId} (${asset.assetId})`,
+        sacCode: "998361"
+      });
+
+      // 2. Save Ad Listing
+      const newAd = {
+        adId,
+        assetId: asset.assetId,
+        assetName: asset.name,
+        sellerNode: profile.nodeIndex,
+        sellerName: profile.subscriberName,
+        title: document.getElementById("adTitle").value.trim(),
+        condition: document.getElementById("adCondition").value,
+        askingPriceInr: Number(document.getElementById("askingPriceInr").value),
+        location: document.getElementById("sellerLocation").value.trim(),
+        phone: document.getElementById("sellerPhone").value.replace(/\D/g, ""),
+        notes: document.getElementById("adNotes").value.trim(),
+        planCode: selectedPlan.code,
+        feeKine: selectedPlan.feeKine,
+        publishedAt: now.toISOString(),
+        expiresAt,
+        txHash: mb01Entry.txHash
+      };
+
+      const ads = Engine.getMarketAds();
+      ads.unshift(newAd);
+      Engine.saveMarketAds(ads);
+
+      // 3. Non-blocking Private Relay
+      await Engine.relayToGoogleSheets("MKT_AD_PUBLISHED", {
+        ad: newAd,
+        masterBucketEntry: mb01Entry
+      });
+
+      e.target.reset();
+      showAlert("success", `Published ${adId}! Deducted ${selectedPlan.feeKine.toFixed(2)} K from Bucket A → Pinaleaf Master Bucket MB-01. Hash: ${mb01Entry.txHash.slice(0, 14)}...`);
+      refreshUI();
+    } catch (err) {
+      showAlert("error", err.message);
     }
-
-    const assetId = document.getElementById("grlAssetSelect").value;
-    const assets = getGrlAssets();
-    const asset = assets.find(a => a.assetId === assetId);
-    if (!asset) {
-      showAlert("error", "GRL Gate Failed: Selected asset must be registered in asset-ledger.html first.");
-      return;
-    }
-
-    // Enforce Bucket A-only spend rule
-    if (profile.bucketA < selectedPlan.feeKine) {
-      showAlert("error", `Insufficient Bucket A balance (${profile.bucketA.toFixed(2)} K). Required: ${selectedPlan.feeKine.toFixed(2)} K. (Bucket B cannot be spent directly.)`);
-      return;
-    }
-
-    const { fyLabel, rateINR } = getCurrentKineRateINR();
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + selectedPlan.days * 86400000).toISOString();
-
-    // 1. Deduct from Subscriber Bucket A
-    profile.bucketA = +(profile.bucketA - selectedPlan.feeKine).toFixed(2);
-    saveProfile(profile);
-
-    // 2. Build Ad & Master Treasury MB-01 Inflow Record
-    const masterLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER_LOG) || "[]");
-    const prevHash = masterLog.length ? masterLog[masterLog.length - 1].txHash : "0".repeat(64);
-    const adId = `MKT-${now.getTime().toString(36).toUpperCase()}`;
-
-    const rawPayload = JSON.stringify({
-      adId,
-      assetId: asset.assetId,
-      sellerNode: profile.nodeIndex,
-      plan: selectedPlan.code,
-      feeKine: selectedPlan.feeKine,
-      fyLabel,
-      rateINR,
-      timestamp: now.toISOString(),
-      prevHash
-    });
-    const txHash = await sha256Hex(rawPayload);
-
-    const newAd = {
-      adId,
-      assetId: asset.assetId,
-      assetName: asset.name,
-      sellerNode: profile.nodeIndex,
-      sellerName: profile.subscriberName,
-      title: document.getElementById("adTitle").value.trim(),
-      condition: document.getElementById("adCondition").value,
-      askingPriceInr: Number(document.getElementById("askingPriceInr").value),
-      location: document.getElementById("sellerLocation").value.trim(),
-      phone: document.getElementById("sellerPhone").value.replace(/\D/g, ""),
-      notes: document.getElementById("adNotes").value.trim(),
-      planCode: selectedPlan.code,
-      feeKine: selectedPlan.feeKine,
-      publishedAt: now.toISOString(),
-      expiresAt,
-      txHash
-    };
-
-    const ads = getMarketAds();
-    ads.unshift(newAd);
-    localStorage.setItem(STORAGE_KEYS.MARKET_ADS, JSON.stringify(ads));
-
-    // 3. Record Pinaleaf Master Bucket MB-01 Inflow
-    const mb01Entry = {
-      timestampUTC: now.toISOString(),
-      masterNode: MASTER_NODE_ID,
-      subAccount: "MB-01",
-      direction: "INFLOW",
-      eventType: "MKT_AD_FEE",
-      counterpartyNode: profile.nodeIndex,
-      referenceId: adId,
-      kineAmount: selectedPlan.feeKine,
-      fyLabel,
-      fyRateINR: rateINR,
-      sacCode: "998361",
-      prevHash,
-      txHash
-    };
-    masterLog.push(mb01Entry);
-    localStorage.setItem(STORAGE_KEYS.MASTER_LOG, JSON.stringify(masterLog));
-
-    // 4. Non-blocking Relay to Google Sheets Kinepool_Master_Ledger
-    if (GAS_RELAY_URL.startsWith("https://")) {
-      fetch(GAS_RELAY_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "MKT_AD_PUBLISHED", ad: newAd, masterBucketEntry: mb01Entry })
-      }).catch(() => {});
-    }
-
-    e.target.reset();
-    showAlert("success", `Published ${adId}! Deducted ${selectedPlan.feeKine.toFixed(2)} K from Bucket A → Pinaleaf Master Bucket MB-01. Hash: ${txHash.slice(0, 14)}...`);
-    refreshUI();
   });
 
   // === RENDER PUBLIC DIRECTORY ===
@@ -526,14 +474,13 @@
     const condFilter = document.getElementById("conditionFilter").value;
     const now = Date.now();
 
-    const ads = getMarketAds().filter(ad => {
+    const ads = Engine.getMarketAds().filter(ad => {
       if (new Date(ad.expiresAt).getTime() < now) return false;
       if (condFilter !== "ALL" && ad.condition !== condFilter) return false;
       if (query && !(`${ad.title} ${ad.assetId} ${ad.location} ${ad.notes}`.toLowerCase().includes(query))) return false;
       return true;
     });
 
-    // Spotlight ads (MKT-TOP) appear first
     ads.sort((a, b) => (b.planCode === "MKT-TOP") - (a.planCode === "MKT-TOP"));
 
     if (!ads.length) {
@@ -547,48 +494,51 @@
       return `
         <div class="ad-card ${isTop ? "featured" : ""}">
           <div class="badge-row">
-            <span class="badge grl">GRL Verified: ${ad.assetId}</span>
-            <span class="badge">${ad.condition}</span>
+            <span class="badge grl" translate="no">GRL Verified: ${Engine.escapeHtml(ad.assetId)}</span>
+            <span class="badge">${Engine.escapeHtml(ad.condition)}</span>
             ${isTop ? `<span class="badge top">★ District Spotlight</span>` : ""}
           </div>
-          <h3>${escapeHtml(ad.title)}</h3>
-          <div class="ad-meta">📍 ${escapeHtml(ad.location)} • Seller Node: ${ad.sellerNode}</div>
-          <div class="ad-price">₹${ad.askingPriceInr.toLocaleString("en-IN")} <span style="font-size:0.75rem; font-weight:400; color:var(--muted);">(Direct Deal • 0% Commission)</span></div>
-          ${ad.notes ? `<p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:0.65rem;">${escapeHtml(ad.notes)}</p>` : ""}
+          <h3>${Engine.escapeHtml(ad.title)}</h3>
+          <div class="ad-meta">📍 ${Engine.escapeHtml(ad.location)} • Seller Node: <span translate="no">${Engine.escapeHtml(ad.sellerNode)}</span></div>
+          <div class="ad-price">₹${Number(ad.askingPriceInr).toLocaleString("en-IN")} <span style="font-size:0.75rem; font-weight:400; color:var(--muted);">(Direct Deal • 0% Commission)</span></div>
+          ${ad.notes ? `<p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:0.65rem;">${Engine.escapeHtml(ad.notes)}</p>` : ""}
           <div class="ad-footer">
-            <span style="color:var(--muted);">Ad ID: ${ad.adId} • Valid till ${new Date(ad.expiresAt).toLocaleDateString("en-IN")}</span>
-            <a class="wa-btn" href="https://wa.me/${ad.phone}?text=${waText}" target="_blank" rel="noopener">Contact Seller on WhatsApp</a>
+            <span style="color:var(--muted);">Ad ID: <span translate="no">${Engine.escapeHtml(ad.adId)}</span> • Valid till ${new Date(ad.expiresAt).toLocaleDateString("en-IN")}</span>
+            <a class="wa-btn" href="https://wa.me/${Engine.escapeHtml(ad.phone)}?text=${waText}" target="_blank" rel="noopener">Contact Seller on WhatsApp</a>
           </div>
         </div>
       `;
     }).join("");
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-
-  // === DEMO VAULT SEEDER FOR LOCAL TESTING ===
   function seedDemoVault() {
-    saveProfile({
-      nodeIndex: "IND32THR0042",
+    Engine.saveProfile({
+      nodeIndex: "IN32THRAA042",
       subscriberName: "Thrissur Digital Hub",
       tier: "SUB-02",
+      sponsorNode: "IN32THRRR001",
       bucketA: 15.00,
-      bucketB: 120.00
+      bucketB: 150.00,
+      completedCycles: 1
     });
-    const assets = getGrlAssets();
+    const assets = Engine.getGrlAssets();
     if (!assets.some(a => a.assetId === "KUTS12-AST-0091")) {
       assets.push({
         assetId: "KUTS12-AST-0091",
+        ownerNodeIndex: "IN32THRAA042",
         name: "Canon PIXMA G3730 MegaTank Printer",
-        category: "Office Equipment",
-        allocatedKine: 85.00,
-        status: "ACTIVE"
+        category: "03 • Office Automation, Printers & Copiers",
+        serialOrSurvey: "SN-CNG-3730-01",
+        location: "Kanimangalam, Thrissur, Kerala",
+        verifiedValueInr: 25500,
+        allocatedKine: 150.00,
+        remainingBucketBKine: 150.00,
+        status: "ACTIVE",
+        assetSha256: "8f4e2b91c03d77a6e19b4c5f2d80112a9c4b7e6f03d12a8b9c4e5f6a7b8c9d0e"
       });
-      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+      Engine.saveGrlAssets(assets);
     }
-    showAlert("success", "Demo vault loaded (Bucket A: 15.00 K, Bucket B: 120.00 K, GRL Asset: KUTS12-AST-0091).");
+    showAlert("success", "Demo vault loaded (Node: IN32THRAA042 • Bucket A: 15.00 K, GRL Asset: KUTS12-AST-0091).");
     refreshUI();
   }
 

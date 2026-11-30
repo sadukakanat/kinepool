@@ -1,91 +1,104 @@
 {
-  "protocol": "KUTS Revision 8.2 — Kinetic Unified Temporal Synchronization",
+  "document_id": "KUTS-KINEPOOL-PMT-R3",
+  "protocol": "KUTS Master Template Revision 8 (KUTS-MT-R8)",
   "ledger": "Kinepool Global Resource Ledger (GRL)",
+  "revision": "Revision 3 — FINAL LOCKED SPECIFICATION",
+  "effective_date_utc": "2026-11-30T00:00:00Z",
   "master_origin": {
     "node_id": "THRINC000",
-    "node_index": "01-01-01-01-00-00",
+    "node_index": "01-01-01-00-00-00",
     "issuer": "Pinaleaf Advancements LLP",
+    "brand": "Pin A Leaf",
     "location": "Door No. 42/1534, NSC Bank 555 Building, Valiyalukkal, Kanimangalam P.O., Thrissur, Kerala 680027, India",
     "contact_phone": "+91 62385 12583",
-    "contact_email": "pinaleaf@outlook.com"
+    "contact_email": "pinaleaf@outlook.com",
+    "portal_url": "https://kinepool.onrender.com"
   },
   "constants": {
-    "session_epoch_ns": 334.0,
-    "expanse_epoch_days": 39,
-    "annual_cycle_days": 386,
-    "full_vesting_epochs": 40,
-    "full_vesting_days": 1546,
-    "vesting_rate_per_epoch": 0.025,
-    "kine_floor_usd": 2.0,
+    "kine_global_peg_usd": 2.0,
     "flux_per_kine": 100,
-    "dyne_per_kine": 0.01,
-    "governance_split": {
-      "pfs_rate": 0.015,
-      "rsp_rate": 0.015,
-      "net_subscriber_rate": 0.97
-    },
-    "rve_verification_fee_flux": 10,
-    "default_inr_floor_rate": 173.4
+    "flux_global_peg_usd": 0.02,
+    "active_fy": "FY26-27",
+    "active_inr_tariff_per_kine": 170.0,
+    "active_inr_tariff_per_flux": 1.7,
+    "gst_rate": 0.18,
+    "expanse_epoch_days": 38.66,
+    "operational_cycle_days": 39,
+    "cycles_per_subscription_year": 10,
+    "annual_subscription_days": 386.6,
+    "rve_registration_fee_kine": 0.1,
+    "rve_registration_fee_flux": 10,
+    "topup_instant_bucket_b_match_ratio": 0.3,
+    "cycle_39day_bucket_a_reward_ratio": 0.02,
+    "bucket_a_spend_share": 1.0
+  },
+  "master_bucket_pools": {
+    "MB-01": "Operational Fee Pool (Bucket A RVE, Marketplace, Property & B2B Service Inflows)",
+    "MB-02": "Asset & Buyout Pool (Reclaimed Bucket B from Pinaleaf Asset Buyouts & Expired Cycles)",
+    "MB-03": "Partner & Promo Allocation Pool (THRINC000 Approved Node & Campaign Credits)"
   },
   "subscription_tiers": {
     "SUB-01": {
-      "name": "Basic (Individual)",
-      "fee_inr": 472,
-      "base_inr": 400,
-      "gst_inr": 72,
-      "bucket_a_flux": 209,
+      "name": "Basic Individual",
       "max_assets": 20,
-      "portfolio_cap_kine": 200.0
+      "portfolio_cap_kine": 200.0,
+      "portfolio_cap_flux": 20000,
+      "rve_fee_kine": 0.1
     },
     "SUB-02": {
-      "name": "Micro Corporate",
-      "fee_inr": 2360,
-      "base_inr": 2000,
-      "gst_inr": 360,
-      "bucket_a_flux": 1045,
+      "name": "Micro Corporate / Pro",
       "max_assets": 100,
-      "portfolio_cap_kine": 1000.0
+      "portfolio_cap_kine": 1000.0,
+      "portfolio_cap_flux": 100000,
+      "rve_fee_kine": 0.1
     },
     "SUB-03": {
-      "name": "Small Corporate",
-      "fee_inr": 5900,
-      "base_inr": 5000,
-      "gst_inr": 900,
-      "bucket_a_flux": 2612,
+      "name": "Small Corporate / MSME",
       "max_assets": 250,
-      "portfolio_cap_kine": 2500.0
+      "portfolio_cap_kine": 2500.0,
+      "portfolio_cap_flux": 250000,
+      "rve_fee_kine": 0.1
     },
     "SUB-04": {
-      "name": "Medium Corporate",
-      "fee_inr": 14160,
-      "base_inr": 12000,
-      "gst_inr": 2160,
-      "bucket_a_flux": 6268,
+      "name": "Medium Corporate / Institution",
       "max_assets": 600,
-      "portfolio_cap_kine": 6000.0
+      "portfolio_cap_kine": 6000.0,
+      "portfolio_cap_flux": 600000,
+      "rve_fee_kine": 0.1
     },
     "SUB-05": {
-      "name": "Big Corporate",
-      "fee_inr": 29500,
-      "base_inr": 25000,
-      "gst_inr": 4500,
-      "bucket_a_flux": 13059,
+      "name": "Big Corporate / Regional Anchor",
       "max_assets": 1300,
-      "portfolio_cap_kine": 13000.0
+      "portfolio_cap_kine": 13000.0,
+      "portfolio_cap_flux": 1300000,
+      "rve_fee_kine": 0.1
     }
   },
-  "commission_policy_rev2_1": {
-    "subscription_direct_commission_max": 0.3,
-    "other_works_sales_bonus_max": 0.1,
-    "min_subscribers_for_partner_agreement": 2,
-    "payout_currency": "INR",
-    "tds_section": "194H"
+  "classified_tariffs_kine": {
+    "MKT-STD": { "module": "marketplace.html", "duration_days": 30, "fee_kine": 0.25, "sac": "998361" },
+    "MKT-TOP": { "module": "marketplace.html", "duration_days": 60, "fee_kine": 1.0, "sac": "998361" },
+    "PROP-BASIC": { "module": "property-classifieds.html", "duration_days": 30, "fee_kine": 3.0, "sac": "998361" },
+    "PROP-PLUS": { "module": "property-classifieds.html", "duration_days": 60, "fee_kine": 8.0, "sac": "998361" },
+    "PROP-PRO": { "module": "property-classifieds.html", "duration_days": 90, "fee_kine": 20.0, "sac": "998361" }
+  },
+  "partner_commission_split": {
+    "total_pool_ratio": 0.3,
+    "basis": "Paid INR Base Value of Category 12 Bucket A Top-Ups Only",
+    "tiers": {
+      "AA": 0.15,
+      "RR": 0.05,
+      "RR+": 0.035,
+      "SS": 0.025,
+      "PP": 0.02,
+      "GG": 0.02
+    }
   },
   "genesis_block": {
     "index": 0,
     "kuts_timestamp": "00.01.14.92.00.00.00.00.00.00.00-THR.00",
-    "utc_timestamp": "2026-11-27T00:00:00Z",
+    "utc_timestamp": "2026-11-30T00:00:00Z",
     "type": "GENESIS_ANCHOR",
+    "issuer_node": "THRINC000",
     "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
     "hash": "cf451e2ac3f31b0c0093cd6f63a687be07caca5bd2ad65bac76e2745ab5af144"
   }

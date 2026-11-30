@@ -29,6 +29,20 @@
       line-height: 1.5;
       padding-bottom: 4rem;
     }
+    .banner-strip {
+      background: #070c17;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 0.45rem 1rem;
+    }
+    .banner-strip img {
+      max-width: 100%;
+      max-height: 76px;
+      height: auto;
+      border-radius: 6px;
+      display: inline-block;
+      vertical-align: middle;
+    }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -159,10 +173,10 @@
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
-      margin-top: 0.5rem;
-      font-size: 0.8rem;
-      padding: 0.5rem;
+      font-size: 0.84rem;
+      padding: 0.65rem 1rem;
     }
+    .btn-outline:hover { border-color: var(--accent); }
     .badge {
       display: inline-block;
       padding: 0.18rem 0.5rem;
@@ -229,6 +243,10 @@
 </head>
 <body>
 
+<div class="banner-strip">
+  <img src="pinaleaf-banner.png" alt="Pin A Leaf • Pinaleaf Advancements LLP (THRINC000)" onerror="this.parentElement.style.display='none'" />
+</div>
+
 <header>
   <div class="brand">
     <h1 data-i18n="portal_title">Kinepool Zero-DB Subscriber & GRL Portal</h1>
@@ -245,6 +263,19 @@
       <option value="en">English</option>
       <option value="ml">മലയാളം</option>
       <option value="hi">हिन्दी</option>
+      <option value="ta" disabled style="display:none;">தமிழ்</option>
+      <option value="zh">中文</option>
+      <option value="es">Español</option>
+      <option value="ar">العربية</option>
+      <option value="fr">Français</option>
+      <option value="bn">বাংলা</option>
+      <option value="pt">Português</option>
+      <option value="id">Bahasa Indonesia</option>
+      <option value="ur">اردو</option>
+      <option value="ru">Русский</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="pcm">Naijá</option>
     </select>
   </nav>
 </header>
@@ -256,22 +287,22 @@
   <div class="wallet-grid">
     <div class="wallet-card bucket-a">
       <div class="label" data-i18n="bucket_a_label">Bucket A • Spendable Wallet</div>
-      <div class="val green" id="uiBucketA">0.00 K</div>
+      <div class="val green" id="uiBucketA" translate="no">0.00 K</div>
       <div class="sub" id="uiBucketAFlux">0 Flux • Pays RVE, Classifieds & B2B Services</div>
     </div>
     <div class="wallet-card bucket-b">
       <div class="label" data-i18n="bucket_b_label">Bucket B • Vested Asset & Cycle Reserve</div>
-      <div class="val gold" id="uiBucketB">0.00 K</div>
+      <div class="val gold" id="uiBucketB" translate="no">0.00 K</div>
       <div class="sub" id="uiBucketBCap">Tier Cap: 0 / 200 K (Non-spendable directly)</div>
     </div>
     <div class="wallet-card tariff">
-      <div class="label"><span data-i18n="tariff_label">Indian Kine Tariff</span> (<span id="uiFyCode">FY26-27</span>)</div>
-      <div class="val blue" id="uiFyRate">₹170.00 / K</div>
-      <div class="sub">Global Peg: $2.00 USD • +6% annual April 1</div>
+      <div class="label"><span data-i18n="tariff_label">Indian Kine Tariff</span> (<span id="uiFyCode" translate="no">FY26-27</span>)</div>
+      <div class="val blue" id="uiFyRate" translate="no">₹170.00 / K</div>
+      <div class="sub">1.00 K = 100 Flux = $2.00 USD Global Unit</div>
     </div>
     <div class="wallet-card">
       <div class="label" data-i18n="node_label">Active Node & Subscription Tier</div>
-      <div class="val" id="uiNodeIndex" style="font-size:1.3rem;">NOT ACTIVATED</div>
+      <div class="val" id="uiNodeIndex" style="font-size:1.3rem;" translate="no">NOT ACTIVATED</div>
       <div class="sub" id="uiSubSummary">Configure or activate your vault below</div>
     </div>
   </div>
@@ -281,7 +312,7 @@
     <div class="panel">
       <h2>
         <span data-i18n="sec_topup">1. Category 12 Bucket A Top-Up (+30% Instant Bucket B Match)</span>
-        <span class="badge green">+30% Match</span>
+        <span class="badge green" translate="no">+30% Match</span>
       </h2>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
         Purchase operational Kine into <strong>Bucket A</strong> at the active Financial Year tariff. Each paid top-up unlocks up to <strong>30% additional Kine</strong> from your vested <strong>Bucket B</strong> reserve immediately.
@@ -309,7 +340,7 @@
     <div class="panel">
       <h2>
         <span data-i18n="sec_cycle">2. 39-Day Cycle Checkpoint Engine (+2% Bucket A → Bucket B)</span>
-        <span class="badge gold">39-Day Cycle</span>
+        <span class="badge gold" translate="no">39-Day Cycle</span>
       </h2>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.75rem;">
         Every <strong>39-day active cycle</strong> (10 cycles per <strong>386.6-day</strong> subscription year) credits <strong>2% of Bucket A's closing balance</strong> into <strong>Bucket B</strong> (subject to your tier portfolio ceiling).
@@ -318,8 +349,8 @@
       <div class="preview-box">
         <div class="kv"><span style="color:var(--muted);">Subscription Year Progress:</span><strong id="uiCycleProgressText">Cycle 1 of 10 (386.6-Day Window)</strong></div>
         <div class="progress-track"><div class="progress-fill" id="uiCycleBar"></div></div>
-        <div class="kv"><span style="color:var(--muted);">Current Bucket A Closing Snapshot:</span><strong class="green" id="uiCycleSnapA">0.00 K</strong></div>
-        <div class="kv"><span style="color:var(--muted);">Projected 2% Cycle Reward → Bucket B:</span><strong class="gold" id="uiCycleRewardPreview">+0.00 K (0 Flux)</strong></div>
+        <div class="kv"><span style="color:var(--muted);">Current Bucket A Closing Snapshot:</span><strong class="green" id="uiCycleSnapA" translate="no">0.00 K</strong></div>
+        <div class="kv"><span style="color:var(--muted);">Projected 2% Cycle Reward → Bucket B:</span><strong class="gold" id="uiCycleRewardPreview" translate="no">+0.00 K (0 Flux)</strong></div>
       </div>
 
       <button type="button" class="btn btn-gold" onclick="trigger39DayCycleCheckpoint()" data-i18n="btn_cycle">Execute 39-Day Cycle Checkpoint (+2% to Bucket B)</button>
@@ -332,7 +363,7 @@
   <!-- Subscriber Vault Setup & Tier Selection -->
   <div class="panel">
     <h2>
-      <span data-i18n="sec_vault">3. Subscriber Vault Configuration & Subscription Tier (`SUB-01` to `SUB-05`)</span>
+      <span data-i18n="sec_vault">3. Subscriber Vault Configuration & Subscription Tier (SUB-01 to SUB-05)</span>
       <span class="badge blue">Zero-DB Local Vault</span>
     </h2>
 
@@ -353,10 +384,10 @@
           <label for="tierSelect">Subscription Tier (386.6-Day Portfolio Ceiling)</label>
           <select id="tierSelect" required>
             <option value="SUB-01">SUB-01 — Basic Individual (20 Assets • 200 K Cap)</option>
-            <option value="SUB-02">SUB-02 — Micro-Merchant / Pro (100 Assets • 1,000 K Cap)</option>
-            <option value="SUB-03">SUB-03 — Small Enterprise / MSME (250 Assets • 2,500 K Cap)</option>
-            <option value="SUB-04">SUB-04 — Growth Institution (600 Assets • 6,000 K Cap)</option>
-            <option value="SUB-05">SUB-05 — Corporate Anchor (1,300 Assets • 13,000 K Cap)</option>
+            <option value="SUB-02">SUB-02 — Micro Corporate / Pro (100 Assets • 1,000 K Cap)</option>
+            <option value="SUB-03">SUB-03 — Small Corporate / MSME (250 Assets • 2,500 K Cap)</option>
+            <option value="SUB-04">SUB-04 — Medium Corporate / Institution (600 Assets • 6,000 K Cap)</option>
+            <option value="SUB-05">SUB-05 — Big Corporate / Regional Anchor (1,300 Assets • 13,000 K Cap)</option>
           </select>
         </div>
         <div class="form-group">
@@ -367,40 +398,56 @@
 
       <div class="form-row">
         <button type="submit" class="btn btn-blue" data-i18n="btn_save_vault">Save & Activate Subscriber Vault</button>
-        <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="seedFullDemoJourney()">Load Full Demo Journey (Vault + GRL Asset + Top-Up)</button>
+        <button type="button" class="btn btn-outline" onclick="seedFullDemoJourney()" data-i18n="btn_demo_vault">Load Full Demo Journey (Vault + GRL Asset + Top-Up)</button>
       </div>
     </form>
   </div>
 
+  <!-- Portable .kinepool.json Vault Backup & Restore -->
+  <div class="panel">
+    <h2>
+      <span data-i18n="sec_backup">4. Portable Vault Backup & Restore (.kinepool.json)</span>
+      <span class="badge green">SHA-256 Verified Snapshot</span>
+    </h2>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.85rem;">
+      Because Kinepool operates without central SQL database lock-in, export a signed <strong>.kinepool.json</strong> snapshot regularly to move or restore your local vault, GRL assets, and ledger logs across devices.
+    </p>
+    <div class="form-row">
+      <button type="button" class="btn btn-outline" onclick="handleExportVault()" data-i18n="btn_export_vault">Export .kinepool.json Vault Backup</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('vaultImportFile').click()" data-i18n="btn_import_vault">Restore .kinepool.json Snapshot</button>
+      <input type="file" id="vaultImportFile" accept=".json,.kinepool.json" style="display:none;" onchange="handleImportVault(event)" />
+    </div>
+  </div>
+
   <!-- Ecosystem Module Navigation -->
   <div class="panel">
-    <h2><span data-i18n="sec_modules">4. Kinepool Ecosystem Modules (Bucket A Checkout & Master Bucket Routing)</span></h2>
+    <h2><span data-i18n="sec_modules">5. Kinepool Ecosystem Modules (Bucket A Checkout & Master Bucket Routing)</span></h2>
     <div class="module-links">
       <a class="mod-card" href="asset-ledger.html">
         <strong class="green" data-i18n="nav_grl">GRL Asset Ledger</strong>
-        <span>Register movable or immovable assets (0.10 K Bucket A RVE fee → MB-01) and build Bucket B valuation.</span>
+        <span data-i18n="mod_grl_desc">Register movable or immovable assets across 16 KUTS categories (0.10 K Bucket A RVE fee → MB-01) and build Bucket B valuation.</span>
       </a>
       <a class="mod-card" href="marketplace.html">
         <strong class="green" data-i18n="nav_market">Marketplace Ads</strong>
-        <span>Advertise GRL-verified goods & services (0.25 K – 1.00 K Bucket A • 0% deal commission).</span>
+        <span data-i18n="mod_market_desc">Advertise GRL-verified goods & B2B services (MKT-STD 0.25 K / MKT-TOP 1.00 K Bucket A • 0% deal commission).</span>
       </a>
       <a class="mod-card" href="property-classifieds.html">
         <strong class="blue" data-i18n="nav_property">Property Classifieds</strong>
-        <span>Publish RERA-compliant land & building listings (3.00 K – 20.00 K Bucket A • 0% brokerage).</span>
+        <span data-i18n="mod_prop_desc">Publish RERA-compliant land & building listings (PROP-BASIC 3.00 K to PROP-PRO 20.00 K Bucket A • 0% brokerage).</span>
       </a>
       <a class="mod-card" href="node-directory.html">
         <strong class="blue" data-i18n="nav_nodes">Node Directory</strong>
-        <span>Inspect AA–GG hierarchy, decode 12-digit Node Indexes & calculate 30% INR commission splits.</span>
+        <span data-i18n="mod_nodes_desc">Inspect AA–GG hierarchy, decode 12-Digit Node Indexes & calculate 30% INR commission splits.</span>
       </a>
       <a class="mod-card" href="master-bucket-admin.html">
         <strong class="gold" data-i18n="nav_master">Master Bucket Admin</strong>
-        <span>Origin Node THRINC000 console for MB-01/MB-02/MB-03 pools, asset buyouts & SHA-256 chain audit.</span>
+        <span data-i18n="mod_master_desc">Origin Node THRINC000 console for MB-01/MB-02/MB-03 pools, Asset Buyouts & SHA-256 chain audit.</span>
       </a>
     </div>
   </div>
 
   <div class="disclaimer">
-    <strong>Regulatory & Closed-Loop Notice (THRINC000):</strong> Kinepool operates as a closed-loop operational credit and Global Resource Ledger (GRL) platform owned by Pinaleaf Advancements LLP (`THRINC000`, Kanimangalam, Thrissur, Kerala). Kine units have zero cash-out value, cannot be transferred peer-to-peer, and are redeemable strictly against Pinaleaf services, GRL indexing fees, and classified ad slots under SAC 998361 / 998311.
+    <strong>Regulatory & Closed-Loop Notice (THRINC000):</strong> Kinepool operates as a closed-loop operational credit and Global Resource Ledger (GRL) platform owned by Pinaleaf Advancements LLP (<code>THRINC000</code>, Kanimangalam, Thrissur, Kerala). Kine units have zero cash-out value, cannot be transferred peer-to-peer, and are redeemable strictly against Pinaleaf services, GRL indexing fees, and classified ad slots under SAC 998361 / 998311.
   </div>
 </div>
 
@@ -541,6 +588,41 @@
     }
   }
 
+  // === PORTABLE .KINEPOOL.JSON EXPORT & RESTORE ===
+  async function handleExportVault() {
+    try {
+      const snapshot = await Engine.exportVaultSnapshot();
+      const nodeLabel = snapshot.profile ? snapshot.profile.nodeIndex : "GUEST";
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${nodeLabel}_${new Date().toISOString().slice(0, 10)}.kinepool.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showAlert("success", `Exported portable vault snapshot (${nodeLabel}) with SHA-256 checksum ${snapshot.snapshotSha256.slice(0, 14)}...`);
+    } catch (err) {
+      showAlert("error", err.message);
+    }
+  }
+
+  function handleImportVault(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        const restored = Engine.importVaultSnapshot(ev.target.result);
+        showAlert("success", `Restored .kinepool.json vault snapshot${restored ? ` for ${restored.subscriberName} (${restored.nodeIndex})` : ""}.`);
+        refreshDashboard();
+      } catch (err) {
+        showAlert("error", err.message);
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
   // === ONE-CLICK FULL DEMO SEEDER ===
   function seedFullDemoJourney() {
     Engine.saveProfile({
@@ -559,7 +641,7 @@
         assetId: "KUTS12-AST-0091",
         ownerNodeIndex: "IN32THRAA042",
         name: "Canon PIXMA G3730 MegaTank Printer",
-        category: "Machinery & Office Equipment",
+        category: "03 • Office Automation, Printers & Copiers",
         serialOrSurvey: "SN-CNG-3730-01",
         location: "Kanimangalam, Thrissur, Kerala",
         verifiedValueInr: 25500,
